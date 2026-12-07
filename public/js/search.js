@@ -100,6 +100,8 @@ export function applyServiceSearch() {
     setAccordionSearchMode(false);
     const allCards = document.querySelectorAll('.card.is-hidden');
     allCards.forEach((card) => card.classList.remove('is-hidden'));
+    const allSubgroups = document.querySelectorAll('.service-subgroup.is-hidden');
+    allSubgroups.forEach((subgroup) => subgroup.classList.remove('is-hidden'));
     resetSectionAccordions(`section-${activeSectionId}`);
     if (emptyState) emptyState.style.display = 'none';
     if (switchHint) switchHint.style.display = 'none';
@@ -123,12 +125,22 @@ export function applyServiceSearch() {
       }
     } else {
       cards.forEach((card) => {
+        const subgroupEl = card.closest('.service-subgroup');
+        const subgroupHeading = normalizeSearchText(
+          subgroupEl?.querySelector('.service-subgroup-title')?.textContent || ''
+        );
         const searchable = normalizeSearchText(
-          `${headingText} ${card.textContent || ''} ${card.dataset.keywords || ''}`
+          `${headingText} ${subgroupHeading} ${card.textContent || ''} ${card.dataset.keywords || ''}`
         );
         const isMatch = searchable.includes(query);
         card.classList.toggle('is-hidden', !isMatch);
         if (isMatch) accordionMatches += 1;
+      });
+
+      const subgroups = accordion.querySelectorAll('.service-subgroup');
+      subgroups.forEach((subgroup) => {
+        const visibleInSubgroup = subgroup.querySelectorAll('.card:not(.is-hidden)').length;
+        subgroup.classList.toggle('is-hidden', visibleInSubgroup === 0);
       });
     }
 

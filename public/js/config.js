@@ -182,11 +182,11 @@ export const APP_CONFIG = {
       default: 'https://www.uber.com/pt/pt/'
     },
     'link-bolt': {
-      pt: 'https://bolt.eu/pt-pt/',
-      en: 'https://bolt.eu/en/',
-      es: 'https://bolt.eu/es-es/',
-      fr: 'https://bolt.eu/fr-fr/',
-      default: 'https://bolt.eu/pt-pt/'
+      pt: 'https://www.bolt.eu/pt-pt/',
+      en: 'https://www.bolt.eu/en/',
+      es: 'https://www.bolt.eu/es-es/',
+      fr: 'https://www.bolt.eu/fr-fr/',
+      default: 'https://www.bolt.eu/'
     },
     'link-mobie': {
       pt: 'https://www.mobie.pt/carregarveiculo/encontrarpostodecarregamento',

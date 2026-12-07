@@ -176,6 +176,50 @@ function testExternalLinksCleanAndSecure(html) {
     );
   }
 
+  // Ensure no nested <a> elements inside another <a> element within <body>
+  const bodyHtml = html.slice(html.indexOf('<body'));
+  assert.ok(
+    !/<a\b[^>]*>(?:(?!<\/a>)[\s\S])*<a\b/i.test(bodyHtml),
+    'Found invalid nested <a> tag inside index.html'
+  );
+
+  // Verify updated Táxis, TVDE, and Parquímetros Exteriores URLs, phone numbers, and tariffs
+  const requiredSnippets = [
+    'https://www.bragataxis.pt/',
+    'tel:+351253253253',
+    'https://www.economicotaxis.pt/',
+    'tel:+351917126060',
+    'https://www.facebook.com/taxisdebraga/',
+    'tel:+351253253053',
+    'https://www.taxibraga.pt/',
+    'tel:+351935011145',
+    'https://www.taxisbraga.pt/',
+    'tel:+351253253535',
+    'https://www.vaidepop.pt/',
+    'https://www.bolt.eu/',
+    'https://www.viaverde.pt/particulares/servicos/estacionamento',
+    'https://driver.iparque.pt/',
+    '0,25€',
+    '1,00€',
+    '2,00€',
+    '/public/assets/aistudio/SinalTolls2_eed75a7c.png',
+    '/public/assets/aistudio/autoestradas_step2-150x150_858d89fc.png',
+    'https://www.portugaltolls.com/',
+    'https://www.tollcard.pt/',
+    'https://www.tollcard.pt/fapes/app/consultarsaldo.jsf'
+  ];
+  for (const snippet of requiredSnippets) {
+    assert.ok(html.includes(snippet), `Expected "${snippet}" in index.html`);
+  }
+
+  for (const assetPath of [
+    '/public/assets/aistudio/SinalTolls2_eed75a7c.png',
+    '/public/assets/aistudio/autoestradas_step2-150x150_858d89fc.png'
+  ]) {
+    const diskPath = path.join(rootDir, assetPath.replace(/^\//, ''));
+    assert.ok(fs.existsSync(diskPath), `Missing road sign image asset on disk: ${assetPath}`);
+  }
+
   for (const [linkId, urls] of Object.entries(APP_CONFIG.localizedLinks)) {
     for (const [lang, url] of Object.entries(urls)) {
       assert.ok(url.startsWith('https://'), `Localized URL for ${linkId}.${lang} must use HTTPS`);
@@ -214,7 +258,7 @@ function testPwaCompliance(html) {
   const swContent = fs.readFileSync(swPath, 'utf8');
   assert.ok(swContent.includes("startsWith('/api/')"), 'sw.js must bypass /api/* from caching');
   assert.ok(swContent.includes('isCodeAsset'), 'sw.js must use network-first for JS/CSS/JSON code assets');
-  assert.ok(html.includes('/public/js/main.js?v=6'), 'index.html should load versioned main.js to bypass stale SW caches');
+  assert.ok(html.includes('/public/js/main.js?v=9'), 'index.html should load versioned main.js to bypass stale SW caches');
 
   const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
   assert.equal(manifest.id, '/');

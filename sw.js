@@ -20,7 +20,7 @@
  * - Cleaning outdated cache versions automatically on activation.
  */
 
-const CACHE_NAME = 'braga-mobility-v6';
+const CACHE_NAME = 'braga-mobility-v9';
 
 const PRECACHE_URLS = [
   '/',
@@ -35,6 +35,8 @@ const PRECACHE_URLS = [
   '/public/pwa-512x512.png',
   '/public/pwa-maskable-512x512.png',
   '/public/apple-touch-icon.png',
+  '/public/assets/aistudio/SinalTolls2_eed75a7c.png',
+  '/public/assets/aistudio/autoestradas_step2-150x150_858d89fc.png',
   '/public/logos/cp.webp',
   '/public/logos/cctb.webp',
   '/public/logos/redeexpressos.webp',

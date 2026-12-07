@@ -971,6 +971,389 @@
       transform: translate(1px, -1px);
     }
 
+    /* --- SUBGRUPOS & SEPARAÇÃO DE MOBILIDADE --- */
+    .service-subgroups {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      width: 100%;
+    }
+
+    .service-subgroup:not(.is-hidden) ~ .service-subgroup:not(.is-hidden) {
+      padding-top: 18px;
+      border-top: 1px dashed rgba(255, 255, 255, 0.14);
+    }
+
+    .service-subgroup-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 4px 12px;
+      margin-bottom: 11px;
+      padding: 0 2px;
+    }
+
+    .service-subgroup-title {
+      margin: 0;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .service-subgroup-hint {
+      font-size: 0.77rem;
+      color: var(--text-subtle);
+      line-height: 1.35;
+    }
+
+    /* Cartão com ligação externa e contacto telefónico direto (sem aninhamento de <a>) */
+    .card.card--with-actions {
+      flex-direction: column;
+      align-items: stretch;
+      padding: 0;
+      gap: 0;
+      overflow: hidden;
+    }
+
+    .card.card--with-actions:active {
+      transform: none;
+    }
+
+    .card-main-link {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 13px 15px 10px 15px;
+      gap: 13px;
+      text-decoration: none;
+      color: inherit;
+      flex: 1;
+      transition: background 0.18s ease;
+    }
+
+    .card-main-link:hover {
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .card-main-link:hover .card-ext-icon {
+      color: var(--accent);
+      transform: translate(1px, -1px);
+    }
+
+    .card-actions-row {
+      display: flex;
+      align-items: center;
+      padding: 8px 15px 11px 70px;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+      background: rgba(0, 0, 0, 0.12);
+    }
+
+    .card-tel-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.01em;
+      transition: color 0.16s ease, opacity 0.16s ease;
+    }
+
+    .card-tel-link:hover {
+      color: #f3d28a;
+      text-decoration: underline;
+    }
+
+    .card-tel-link i {
+      font-size: 0.76rem;
+      opacity: 0.9;
+    }
+
+    /* --- PARQUÍMETROS EXTERIORES: INFORMAÇÃO & TARIFAS --- */
+    .parking-meters-box {
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid var(--hairline);
+      border-radius: 13px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .parking-meters-desc {
+      margin: 0;
+      font-size: 0.85rem;
+      line-height: 1.55;
+      color: var(--text-muted);
+    }
+
+    .parking-rates-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .parking-rates-title {
+      margin: 0;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: rgba(255, 255, 255, 0.88);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .parking-rates-title i {
+      color: var(--accent);
+    }
+
+    .parking-rates-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .parking-rate-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 12px;
+      background: rgba(12, 14, 19, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+    }
+
+    .parking-rate-duration {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .parking-rate-price {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    @media (max-width: 600px) {
+      .parking-rates-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* --- GUIA DE PORTAGENS E PAGAMENTOS --- */
+    .toll-guide-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      width: 100%;
+    }
+
+    .toll-guide-intro {
+      margin: 0 2px;
+      font-size: 0.88rem;
+      line-height: 1.55;
+      color: var(--text-main);
+    }
+
+    .toll-guide-block {
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid var(--hairline);
+      border-radius: 13px;
+      padding: 15px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .toll-guide-block-title {
+      margin: 0;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.01em;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .toll-guide-block p {
+      margin: 0;
+      font-size: 0.85rem;
+      line-height: 1.58;
+      color: var(--text-muted);
+    }
+
+    .toll-guide-block a {
+      color: var(--accent);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      font-weight: 600;
+    }
+
+    .toll-guide-block a:hover {
+      color: #f4d692;
+    }
+
+    .toll-lane-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+      margin-top: 2px;
+    }
+
+    .toll-lane-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(12, 14, 19, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 0.81rem;
+      line-height: 1.4;
+      color: var(--text-main);
+    }
+
+    .toll-lane-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      flex-shrink: 0;
+      font-weight: 800;
+      font-size: 0.86rem;
+    }
+
+    .toll-lane-badge--manual {
+      background: rgba(52, 211, 153, 0.16);
+      color: #6ee7b7;
+    }
+
+    .toll-lane-badge--viaverde {
+      background: rgba(251, 191, 36, 0.15);
+      color: #fcd34d;
+    }
+
+    .toll-options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .toll-option-item {
+      padding: 11px 13px;
+      border-radius: 10px;
+      background: rgba(12, 14, 19, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .toll-option-name {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .toll-option-name i {
+      color: var(--accent);
+      font-size: 0.82rem;
+    }
+
+    .toll-sign-figure {
+      margin: 2px 0 0 0;
+      padding: 10px 12px;
+      border-radius: 11px;
+      background: rgba(12, 14, 19, 0.62);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .toll-sign-thumb {
+      width: 68px;
+      height: 68px;
+      border-radius: 9px;
+      background: #ffffff;
+      padding: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .toll-sign-thumb img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .toll-sign-caption {
+      font-size: 0.82rem;
+      line-height: 1.48;
+      color: var(--text-muted);
+    }
+
+    .toll-tips-list {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      line-height: 1.56;
+    }
+
+    .toll-tips-list li::marker {
+      color: var(--accent);
+    }
+
+    .toll-guide-closing {
+      margin: 2px 0 0 0;
+      font-size: 0.85rem;
+      line-height: 1.55;
+      color: rgba(255, 255, 255, 0.9);
+      font-weight: 500;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    @media (max-width: 600px) {
+      .toll-lane-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .toll-sign-figure {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+
     /* --- RODAPÉ --- */
     .site-footer {
       width: 100%;
@@ -2660,43 +3043,16 @@
                   <summary class="section-title">
                     <span class="summary-left-wrap">
                       <span class="summary-left" id="tolls-heading"><i class="fas fa-road" aria-hidden="true"></i> Automóvel &amp; Trânsito</span>
-                      <span class="accordion-count" aria-hidden="true">· 5</span>
+                      <span class="accordion-count" aria-hidden="true">· 2</span>
                     </span>
                   </summary>
                   <div class="accordion-content">
                     <p class="section-tip">
                       <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
-                      <span id="tip-car">As autoestradas de acesso a Braga (A3/A11) incluem portagens manuais e eletrónicas. Registe a matrícula se conduzir um veículo estrangeiro.</span>
+                      <span id="tip-car">Aceda a Braga pelas autoestradas A3 (Porto/Valença) e A11 (Guimarães/Barcelos). Consulte a secção Portagens e Pagamentos abaixo antes de viajar.</span>
                     </p>
                     <div class="card-grid">
-                      <a class="card" data-keywords="portagens portagem tolls peajes peages scuts autoestrada a3 a11 matricula carro" href="https://www.pttolls.com/" target="_blank" rel="noopener noreferrer">
-                        <div class="icon-wrapper tone-gold"><i class="fa-solid fa-road-circle-check" aria-hidden="true"></i></div>
-                        <div class="card-body">
-                          <span class="card-text" id="label-tolls">PT Tolls</span>
-                          <span class="card-subtitle" id="sub-tolls">Guia e adesão a portagens eletrónicas</span>
-                        </div>
-                        <i class="fa-solid fa-arrow-up-right-from-square card-ext-icon" aria-hidden="true"></i>
-                      </a>
-
-                      <a class="card" id="link-viaverde" data-keywords="via verde portagens tolls peajes peages identificador carro visitors" href="https://visitors.viaverde.pt/pt" target="_blank" rel="noopener noreferrer">
-                        <div class="icon-wrapper tone-emerald"><i class="fa-solid fa-rss" aria-hidden="true"></i></div>
-                        <div class="card-body">
-                          <span class="card-text" id="label-viaverde">Via Verde Go Toll</span>
-                          <span class="card-subtitle" id="sub-viaverde">Pagamento de portagens para visitantes</span>
-                        </div>
-                        <i class="fa-solid fa-arrow-up-right-from-square card-ext-icon" aria-hidden="true"></i>
-                      </a>
-
-                      <a class="card" data-keywords="portagens multa divida pagamento tolls unpaid peajes peages" href="https://www.pagamentodeportagens.pt/" target="_blank" rel="noopener noreferrer">
-                        <div class="icon-wrapper tone-amber"><i class="fa-solid fa-file-invoice-dollar" aria-hidden="true"></i></div>
-                        <div class="card-body">
-                          <span class="card-text" id="label-tolls-fines">Portagens em Falta</span>
-                          <span class="card-subtitle" id="sub-tolls-fines">Consulta e regularização de portagens</span>
-                        </div>
-                        <i class="fa-solid fa-arrow-up-right-from-square card-ext-icon" aria-hidden="true"></i>
-                      </a>
-
-                      <a class="card" data-keywords="direcoes rota gps google maps carro conduzir directions route" href="https://www.google.com/maps/dir/?api=1&destination=Braga" target="_blank" rel="noopener noreferrer">
+                      <a class="card" data-keywords="direcoes rota gps google maps carro conduzir directions route a3 a11" href="https://www.google.com/maps/dir/?api=1&destination=Braga" target="_blank" rel="noopener noreferrer">
                         <div class="icon-wrapper tone-sky"><i class="fa-solid fa-map-location-dot" aria-hidden="true"></i></div>
                         <div class="card-body">
                           <span class="card-text" id="label-directions-braga">Direções para Braga</span>
@@ -2713,6 +3069,129 @@
                         </div>
                         <i class="fa-solid fa-arrow-up-right-from-square card-ext-icon" aria-hidden="true"></i>
                       </a>
+                    </div>
+                  </div>
+                </details>
+
+                <details
+                  class="service-accordion"
+                  id="tolls-guide-accordion"
+                  data-search-keywords="portagens portagem pagamentos pagamento eletronicas eletronica manuais manual scut ex-scut easytoll tollcard via verde via-t telepeage ctt saldo matricula sinal pórticos autoestrada tolls toll peajes peages"
+                >
+                  <summary class="section-title">
+                    <span class="summary-left-wrap">
+                      <span class="summary-left" id="tolls-guide-heading"><i class="fa-solid fa-credit-card" aria-hidden="true"></i> Portagens e Pagamentos</span>
+                      <span class="accordion-count" aria-hidden="true">· 4</span>
+                    </span>
+                  </summary>
+                  <div class="accordion-content">
+                    <div class="toll-guide-wrap">
+                      <p class="toll-guide-intro" id="tolls-guide-intro">Se vai conduzir em Portugal, encontrará dois tipos de autoestradas:</p>
+
+                      <div class="toll-guide-block">
+                        <h3 class="toll-guide-block-title"><i class="fa-solid fa-road-barrier" aria-hidden="true"></i> <span id="tolls-manual-title">1) Portagens Manuais</span></h3>
+                        <p id="tolls-manual-desc">São as mais tradicionais: existem cabines onde pode parar e pagar a portagem, em dinheiro ou com cartão bancário. Basta escolher sempre as faixas assinaladas como «pagamento». Caso não possua dispositivo «Via Verde», siga sempre a faixa com a barreira à saída.</p>
+                        <div class="toll-lane-grid">
+                          <div class="toll-lane-item">
+                            <span class="toll-lane-badge toll-lane-badge--manual" aria-hidden="true"><i class="fa-solid fa-credit-card"></i></span>
+                            <span id="tolls-manual-lane-ok">Faixas com barreira / Pagamento (dinheiro ou cartão)</span>
+                          </div>
+                          <div class="toll-lane-item">
+                            <span class="toll-lane-badge toll-lane-badge--viaverde" aria-hidden="true">V</span>
+                            <span id="tolls-manual-lane-warn">Faixa verde «V» exclusiva para dispositivo Via Verde</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="toll-guide-block">
+                        <h3 class="toll-guide-block-title"><i class="fa-solid fa-tower-broadcast" aria-hidden="true"></i> <span id="tolls-electronic-title">2) Portagens Eletrónicas (ex-SCUT)</span></h3>
+                        <p id="tolls-electronic-intro">Aqui não há cabines, apenas pórticos que registam automaticamente a matrícula do veículo. Pode consultar o <a href="https://infraestruturas.maps.arcgis.com/apps/webappviewer/index.html?id=b2fe6aea0090417a9eb5a35799baae8e" target="_blank" rel="noopener noreferrer">mapa das autoestradas com portagem eletrónica aqui</a>. Nestes casos, o pagamento tem de ser feito de forma eletrónica ou antecipada. Para veículos estrangeiros existem várias opções:</p>
+
+                        <div class="toll-options-list">
+                          <div class="toll-option-item">
+                            <span class="toll-option-name"><i class="fa-solid fa-link" aria-hidden="true"></i> EasyToll</span>
+                            <p id="tolls-easytoll-desc">Associa a matrícula do carro ao seu cartão bancário. Pode aderir online antes da viagem ou logo ao entrar em Portugal através do site <a href="https://www.portugaltolls.com/" target="_blank" rel="noopener noreferrer">Portugal Tolls</a>, num dos pontos EasyToll instalados junto à fronteira (geralmente na primeira área de serviço). Pode consultar a localização dos pontos EasyToll junto à fronteira <a href="https://www.portugaltolls.com/sites/default/files/2026-02/Mapas_Geral_2026_1.pdf" target="_blank" rel="noopener noreferrer">neste mapa</a>.</p>
+                          </div>
+
+                          <div class="toll-option-item">
+                            <span class="toll-option-name"><i class="fa-solid fa-ticket" aria-hidden="true"></i> TollCard</span>
+                            <p id="tolls-tollcard-desc">Cartão pré-pago que pode comprar online (<a href="https://www.tollcard.pt/" target="_blank" rel="noopener noreferrer">tollcard.pt</a>), em estações de serviço ou em balcões dos correios (CTT). Funciona como saldo: basta ativar com um SMS e fica associado à matrícula. Pode usar mais de um cartão na mesma matrícula. Para consultar o saldo disponível, verifique <a href="https://www.tollcard.pt/fapes/app/consultarsaldo.jsf" target="_blank" rel="noopener noreferrer">neste link</a>, colocando o número de matrícula e a sua chave de ativação.</p>
+                          </div>
+
+                          <div class="toll-option-item">
+                            <span class="toll-option-name"><i class="fa-solid fa-rss" aria-hidden="true"></i> Via Verde</span>
+                            <p id="tolls-viaverde-desc">Se já for utilizador deste sistema em Portugal (<a href="https://www.viaverde.pt/" target="_blank" rel="noopener noreferrer">Via Verde</a>), Espanha (Via T) ou França (Télépéage), pode circular sem preocupações. Nas portagens manuais basta usar as faixas «Via Verde» e, nas eletrónicas, o débito é feito automaticamente.</p>
+                          </div>
+                        </div>
+
+                        <figure class="toll-sign-figure">
+                          <div class="toll-sign-thumb">
+                            <img src="/public/assets/aistudio/SinalTolls2_eed75a7c.png" alt="Sinal de portagem eletrónica (ex-SCUT)" />
+                          </div>
+                          <figcaption class="toll-sign-caption" id="tolls-scut-sign-caption">Antes de chegar a uma portagem eletrónica (ex-SCUT) vai encontrar este sinal.</figcaption>
+                        </figure>
+                      </div>
+
+                      <div class="toll-guide-block">
+                        <h3 class="toll-guide-block-title"><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i> <span id="tolls-tips-title">3) Dicas Importantes</span></h3>
+                        <ul class="toll-tips-list">
+                          <li id="tolls-tips-viaverde">Não utilize as faixas «Via Verde» se não tiver este dispositivo. Caso acabe por passar por uma destas faixas, poderá depois efetuar o seu pagamento sem multa num posto Via Verde, nos correios (CTT) ou em <a href="https://www.pagamentodeportagens.pt/" target="_blank" rel="noopener noreferrer">pagamentodeportagens.pt</a> até 15 dias.</li>
+                          <li id="tolls-tips-receipt">Guarde sempre o comprovativo da adesão ao EasyToll ou do carregamento do TollCard.</li>
+                        </ul>
+
+                        <figure class="toll-sign-figure">
+                          <div class="toll-sign-thumb">
+                            <img src="/public/assets/aistudio/autoestradas_step2-150x150_858d89fc.png" alt="Sinalização verde Via Verde na faixa de portagem" />
+                          </div>
+                          <figcaption class="toll-sign-caption" id="tolls-viaverde-sign-caption">As faixas «Via Verde» encontram-se marcadas com este símbolo verde «V», como demonstrado na imagem.</figcaption>
+                        </figure>
+
+                        <p class="toll-guide-closing" id="tolls-tips-closing">Com qualquer uma das opções, a viagem até Braga e pelo resto do país torna-se prática e cómoda.</p>
+                      </div>
+
+                      <div class="service-subgroup" data-subgroup="tolls-links">
+                        <div class="service-subgroup-header">
+                          <h3 class="service-subgroup-title" id="subgroup-tolls-links"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i> <span id="subgroup-tolls-links-label">Adesão e Pagamentos Online</span></h3>
+                          <span class="service-subgroup-hint" id="subgroup-tolls-links-hint">Portais oficiais para veículos nacionais e estrangeiros</span>
+                        </div>
+                        <div class="card-grid">
+                          <a class="card" data-keywords="portagens portagem tolls peajes peages scuts ex-scut easytoll manuais eletronicas barreira matricula carro" href="https://www.pttolls.com/" target="_blank" rel="noopener noreferrer">
+                            <div class="icon-wrapper tone-gold"><i class="fa-solid fa-road-circle-check" aria-hidden="true"></i></div>
+                            <div class="card-body">
+                              <span class="card-text" id="label-tolls">PT Tolls / EasyToll</span>
+                              <span class="card-subtitle" id="sub-tolls">Guia e adesão a portagens eletrónicas</span>
+                            </div>
+                            <i class="fa-solid fa-arrow-up-right-from-square card-ext-icon" aria-hidden="true"></i>
+                          </a>
+
+                          <a class="card" data-keywords="tollcard portagens pre-pago ctt saldo ativacao sms matricula eletronicas scut" href="https://www.tollcard.pt/" target="_blank" rel="noopener noreferrer">
+                            <div class="icon-wrapper tone-sky"><i class="fa-solid fa-ticket" aria-hidden="true"></i></div>
+                            <div class="card-body">
+                              <span class="card-text" id="label-tollcard">TollCard</span>
+                              <span class="card-subtitle" id="sub-tollcard">Cartão pré-pago e consulta de saldo</span>
+                            </div>
+                            <i class="fa-solid fa-arrow-up-right-from-square card-ext-icon" aria-hidden="true"></i>
+                          </a>
+
+                          <a class="card" id="link-viaverde" data-keywords="via verde go toll via-t telepeage portagens tolls peajes peages identificador carro visitors" href="https://visitors.viaverde.pt/pt" target="_blank" rel="noopener noreferrer">
+                            <div class="icon-wrapper tone-emerald"><i class="fa-solid fa-rss" aria-hidden="true"></i></div>
+                            <div class="card-body">
+                              <span class="card-text" id="label-viaverde">Via Verde Go Toll</span>
+                              <span class="card-subtitle" id="sub-viaverde">Pagamento de portagens para visitantes</span>
+                            </div>
+                            <i class="fa-solid fa-arrow-up-right-from-square card-ext-icon" aria-hidden="true"></i>
+                          </a>
+
+                          <a class="card" data-keywords="portagens em falta multa divida pagamento 15 dias ctt via verde tolls unpaid peajes peages" href="https://www.pagamentodeportagens.pt/" target="_blank" rel="noopener noreferrer">
+                            <div class="icon-wrapper tone-amber"><i class="fa-solid fa-file-invoice-dollar" aria-hidden="true"></i></div>
+                            <div class="card-body">
+                              <span class="card-text" id="label-tolls-fines">Portagens em Falta</span>
+                              <span class="card-subtitle" id="sub-tolls-fines">Consulta e regularização até 15 dias</span>
+                            </div>
+                            <i class="fa-solid fa-arrow-up-right-from-square card-ext-icon" aria-hidden="true"></i>
+                          </a>
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </details>
@@ -3181,55 +3660,138 @@
                   <summary class="section-title">
                     <span class="summary-left-wrap">
                       <span class="summary-left" id="taxis-heading"><i class="fas fa-taxi" aria-hidden="true"></i> Táxis e TVDE</span>
-                      <span class="accordion-count" aria-hidden="true">· 5</span>
+                      <span class="accordion-count" aria-hidden="true">· 8</span>
                     </span>
                   </summary>
                   <div class="accordion-content">
-                    <div class="card-grid">
-                      <a class="card" data-keywords="taxi taxis braga 24h transfer" href="https://www.bragataxis.pt/" target="_blank" rel="noopener noreferrer">
-                        <div class="icon-wrapper tone-amber"><i class="fa-solid fa-taxi" aria-hidden="true"></i></div>
-                        <div class="card-body">
-                          <span class="card-text" id="label-bragataxis">Braga Táxis</span>
-                          <span class="card-subtitle" id="sub-bragataxis">Central de táxis 24h em Braga</span>
+                    <div class="service-subgroups">
+                      <div class="service-subgroup" data-subgroup="taxis">
+                        <div class="service-subgroup-header">
+                          <h3 class="service-subgroup-title" id="subgroup-taxis"><i class="fa-solid fa-taxi" aria-hidden="true"></i> <span id="subgroup-taxis-label">Táxis</span></h3>
+                          <span class="service-subgroup-hint" id="subgroup-taxis-hint">Chamada direta ou website oficial</span>
                         </div>
-                        <i class="fa-solid fa-arrow-up-right-from-square card-ext-icon" aria-hidden="true"></i>
-                      </a>
+                        <div class="card-grid">
+                          <div class="card card--with-actions" data-keywords="taxi taxis braga 24h transfer bragataxis +351 253 253 253">
+                            <a class="card-main-link" href="https://www.bragataxis.pt/" target="_blank" rel="noopener noreferrer">
+                              <div class="icon-wrapper tone-amber"><i class="fa-solid fa-taxi" aria-hidden="true"></i></div>
+                              <div class="card-body">
+                                <span class="card-text" id="label-bragataxis">Braga Táxis</span>
+                                <span class="card-subtitle" id="sub-bragataxis">Central de táxis 24h · bragataxis.pt</span>
+                              </div>
+                              <i class="fa-solid fa-arrow-up-right-from-square card-ext-icon" aria-hidden="true"></i>
+                            </a>
+                            <div class="card-actions-row">
+                              <a class="card-tel-link" href="tel:+351253253253" aria-label="Braga Táxis: +351 253 253 253">
+                                <i class="fa-solid fa-phone" aria-hidden="true"></i>
+                                <span>+351 253 253 253</span>
+                              </a>
+                            </div>
+                          </div>
 
-                      <a class="card" data-keywords="taxi taxis braga transfer privado" href="https://www.taxisbraga.pt/" target="_blank" rel="noopener noreferrer">
-                        <div class="icon-wrapper tone-amber"><i class="fa-solid fa-taxi" aria-hidden="true"></i></div>
-                        <div class="card-body">
-                          <span class="card-text" id="label-taxisbraga">Táxis Braga</span>
-                          <span class="card-subtitle" id="sub-taxisbraga">Serviço local de táxis e transfers</span>
-                        </div>
-                        <i class="fa-solid fa-arrow-up-right-from-square card-ext-icon" aria-hidden="true"></i>
-                      </a>
+                          <div class="card card--with-actions" data-keywords="taxi taxis eco-nomico economico aeroporto transfer +351 917 126 060">
+                            <a class="card-main-link" href="https://www.economicotaxis.pt/" target="_blank" rel="noopener noreferrer">
+                              <div class="icon-wrapper tone-amber"><i class="fa-solid fa-taxi" aria-hidden="true"></i></div>
+                              <div class="card-body">
+                                <span class="card-text" id="label-economicotaxis">Eco-Nómico Táxis</span>
+                                <span class="card-subtitle" id="sub-economicotaxis">Táxis em Braga · economicotaxis.pt</span>
+                              </div>
+                              <i class="fa-solid fa-arrow-up-right-from-square card-ext-icon" aria-hidden="true"></i>
+                            </a>
+                            <div class="card-actions-row">
+                              <a class="card-tel-link" href="tel:+351917126060" aria-label="Eco-Nómico Táxis: +351 917 126 060">
+                                <i class="fa-solid fa-phone" aria-hidden="true"></i>
+                                <span>+351 917 126 060</span>
+                              </a>
+                            </div>
+                          </div>
 
-                      <a class="card" data-keywords="taxi taxis economico aeroporto transfer" href="https://economicotaxis.pt/" target="_blank" rel="noopener noreferrer">
-                        <div class="icon-wrapper tone-amber"><i class="fa-solid fa-taxi" aria-hidden="true"></i></div>
-                        <div class="card-body">
-                          <span class="card-text" id="label-economicotaxis">Económico Táxis</span>
-                          <span class="card-subtitle" id="sub-economicotaxis">Táxis em Braga e transfer aeroporto</span>
-                        </div>
-                        <i class="fa-solid fa-arrow-up-right-from-square card-ext-icon" aria-hidden="true"></i>
-                      </a>
+                          <div class="card card--with-actions" data-keywords="taxi taxis taxi24 braga facebook taxisdebraga +351 253 253 053">
+                            <a class="card-main-link" href="https://www.facebook.com/taxisdebraga/" target="_blank" rel="noopener noreferrer">
+                              <div class="icon-wrapper tone-amber"><i class="fa-solid fa-taxi" aria-hidden="true"></i></div>
+                              <div class="card-body">
+                                <span class="card-text" id="label-taxi24">Taxi24</span>
+                                <span class="card-subtitle" id="sub-taxi24">Serviço de táxis 24h · Facebook</span>
+                              </div>
+                              <i class="fa-solid fa-arrow-up-right-from-square card-ext-icon" aria-hidden="true"></i>
+                            </a>
+                            <div class="card-actions-row">
+                              <a class="card-tel-link" href="tel:+351253253053" aria-label="Taxi24: +351 253 253 053">
+                                <i class="fa-solid fa-phone" aria-hidden="true"></i>
+                                <span>+351 253 253 053</span>
+                              </a>
+                            </div>
+                          </div>
 
-                      <a class="card" id="link-uber" data-keywords="uber tvde vtc ride app taxi" href="https://www.uber.com/pt/pt/" target="_blank" rel="noopener noreferrer">
-                        <div class="icon-wrapper"><i class="fa-brands fa-uber" aria-hidden="true"></i></div>
-                        <div class="card-body">
-                          <span class="card-text" id="label-uber">Uber</span>
-                          <span class="card-subtitle" id="sub-uber">Transporte privado via aplicação</span>
-                        </div>
-                        <i class="fa-solid fa-arrow-up-right-from-square card-ext-icon" aria-hidden="true"></i>
-                      </a>
+                          <div class="card card--with-actions" data-keywords="taxi taxis taxibraga braga transfer +351 935 011 145">
+                            <a class="card-main-link" href="https://www.taxibraga.pt/" target="_blank" rel="noopener noreferrer">
+                              <div class="icon-wrapper tone-amber"><i class="fa-solid fa-taxi" aria-hidden="true"></i></div>
+                              <div class="card-body">
+                                <span class="card-text" id="label-taxibraga">TaxiBraga</span>
+                                <span class="card-subtitle" id="sub-taxibraga">Táxis em Braga · taxibraga.pt</span>
+                              </div>
+                              <i class="fa-solid fa-arrow-up-right-from-square card-ext-icon" aria-hidden="true"></i>
+                            </a>
+                            <div class="card-actions-row">
+                              <a class="card-tel-link" href="tel:+351935011145" aria-label="TaxiBraga: +351 935 011 145">
+                                <i class="fa-solid fa-phone" aria-hidden="true"></i>
+                                <span>+351 935 011 145</span>
+                              </a>
+                            </div>
+                          </div>
 
-                      <a class="card" id="link-bolt" data-keywords="bolt tvde vtc ride app taxi" href="https://bolt.eu/pt-pt/" target="_blank" rel="noopener noreferrer">
-                        <div class="icon-wrapper tone-emerald"><i class="fa-solid fa-bolt" aria-hidden="true"></i></div>
-                        <div class="card-body">
-                          <span class="card-text" id="label-bolt">Bolt</span>
-                          <span class="card-subtitle" id="sub-bolt">Transporte privado via aplicação</span>
+                          <div class="card card--with-actions" data-keywords="taxi taxis andique taxisbraga braga transfer +351 253 253 535">
+                            <a class="card-main-link" href="https://www.taxisbraga.pt/" target="_blank" rel="noopener noreferrer">
+                              <div class="icon-wrapper tone-amber"><i class="fa-solid fa-taxi" aria-hidden="true"></i></div>
+                              <div class="card-body">
+                                <span class="card-text" id="label-taxisandique">Táxis Andique</span>
+                                <span class="card-subtitle" id="sub-taxisandique">Táxis e transfers · taxisbraga.pt</span>
+                              </div>
+                              <i class="fa-solid fa-arrow-up-right-from-square card-ext-icon" aria-hidden="true"></i>
+                            </a>
+                            <div class="card-actions-row">
+                              <a class="card-tel-link" href="tel:+351253253535" aria-label="Táxis Andique: +351 253 253 535">
+                                <i class="fa-solid fa-phone" aria-hidden="true"></i>
+                                <span>+351 253 253 535</span>
+                              </a>
+                            </div>
+                          </div>
                         </div>
-                        <i class="fa-solid fa-arrow-up-right-from-square card-ext-icon" aria-hidden="true"></i>
-                      </a>
+                      </div>
+
+                      <div class="service-subgroup" data-subgroup="tvde">
+                        <div class="service-subgroup-header">
+                          <h3 class="service-subgroup-title" id="subgroup-tvde"><i class="fa-solid fa-mobile-screen-button" aria-hidden="true"></i> <span id="subgroup-tvde-label">Serviços TVDE</span></h3>
+                          <span class="service-subgroup-hint" id="subgroup-tvde-hint">Viagens pedidas através de aplicação móvel</span>
+                        </div>
+                        <div class="card-grid">
+                          <a class="card" id="link-bolt" data-keywords="bolt tvde vtc ride app aplicacao" href="https://www.bolt.eu/" target="_blank" rel="noopener noreferrer">
+                            <div class="icon-wrapper tone-emerald"><i class="fa-solid fa-bolt" aria-hidden="true"></i></div>
+                            <div class="card-body">
+                              <span class="card-text" id="label-bolt">Bolt</span>
+                              <span class="card-subtitle" id="sub-bolt">Serviço TVDE via aplicação · bolt.eu</span>
+                            </div>
+                            <i class="fa-solid fa-arrow-up-right-from-square card-ext-icon" aria-hidden="true"></i>
+                          </a>
+
+                          <a class="card" id="link-pop" data-keywords="pop vaidepop tvde vtc ride app aplicacao" href="https://www.vaidepop.pt/" target="_blank" rel="noopener noreferrer">
+                            <div class="icon-wrapper tone-sky"><i class="fa-solid fa-car-side" aria-hidden="true"></i></div>
+                            <div class="card-body">
+                              <span class="card-text" id="label-pop">POP</span>
+                              <span class="card-subtitle" id="sub-pop">Plataforma TVDE portuguesa · vaidepop.pt</span>
+                            </div>
+                            <i class="fa-solid fa-arrow-up-right-from-square card-ext-icon" aria-hidden="true"></i>
+                          </a>
+
+                          <a class="card" id="link-uber" data-keywords="uber tvde vtc ride app aplicacao" href="https://www.uber.com/pt/pt/" target="_blank" rel="noopener noreferrer">
+                            <div class="icon-wrapper"><i class="fa-brands fa-uber" aria-hidden="true"></i></div>
+                            <div class="card-body">
+                              <span class="card-text" id="label-uber">Uber</span>
+                              <span class="card-subtitle" id="sub-uber">Serviço TVDE via aplicação · uber.com</span>
+                            </div>
+                            <i class="fa-solid fa-arrow-up-right-from-square card-ext-icon" aria-hidden="true"></i>
+                          </a>
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </details>
@@ -3238,37 +3800,90 @@
                   <summary class="section-title">
                     <span class="summary-left-wrap">
                       <span class="summary-left" id="parking-heading"><i class="fas fa-square-parking" aria-hidden="true"></i> Estacionamento &amp; Autocaravanas</span>
-                      <span class="accordion-count" aria-hidden="true">· 3</span>
+                      <span class="accordion-count" aria-hidden="true">· 5</span>
                     </span>
                   </summary>
                   <div class="accordion-content">
-                    <div class="card-grid">
-                      <a class="card" data-keywords="estacionamento parque parking aparcamiento carro automovel" href="https://parkingbraga.vercel.app/" target="_blank" rel="noopener noreferrer">
-                        <div class="icon-wrapper tone-sky"><i class="fa-solid fa-square-parking" aria-hidden="true"></i></div>
-                        <div class="card-body">
-                          <span class="card-text" id="label-parking-car">Estacionamento (Automóvel)</span>
-                          <span class="card-subtitle" id="sub-parking-car">Parques de estacionamento em Braga</span>
+                    <div class="service-subgroups">
+                      <div class="service-subgroup" data-subgroup="parking-general">
+                        <div class="service-subgroup-header">
+                          <h3 class="service-subgroup-title" id="subgroup-parking-general"><i class="fa-solid fa-square-parking" aria-hidden="true"></i> <span id="subgroup-parking-general-label">Parques &amp; Autocaravanas</span></h3>
                         </div>
-                        <i class="fa-solid fa-arrow-up-right-from-square card-ext-icon" aria-hidden="true"></i>
-                      </a>
+                        <div class="card-grid">
+                          <a class="card" data-keywords="estacionamento parque parking aparcamiento carro automovel" href="https://parkingbraga.vercel.app/" target="_blank" rel="noopener noreferrer">
+                            <div class="icon-wrapper tone-sky"><i class="fa-solid fa-square-parking" aria-hidden="true"></i></div>
+                            <div class="card-body">
+                              <span class="card-text" id="label-parking-car">Estacionamento (Automóvel)</span>
+                              <span class="card-subtitle" id="sub-parking-car">Parques de estacionamento em Braga</span>
+                            </div>
+                            <i class="fa-solid fa-arrow-up-right-from-square card-ext-icon" aria-hidden="true"></i>
+                          </a>
 
-                      <a class="card" data-keywords="estacionamento bicicleta bicicletas bike velo cycling mubi" href="https://cidadeciclavel.mubi.pt/s/41.551397577287304,-8.421276538676473" target="_blank" rel="noopener noreferrer">
-                        <div class="icon-wrapper tone-emerald"><i class="fa-solid fa-bicycle" aria-hidden="true"></i></div>
-                        <div class="card-body">
-                          <span class="card-text" id="label-parking-bike">Estacionamento (Bicicletas)</span>
-                          <span class="card-subtitle" id="sub-parking-bike">Mapa de estacionamento ciclável</span>
-                        </div>
-                        <i class="fa-solid fa-arrow-up-right-from-square card-ext-icon" aria-hidden="true"></i>
-                      </a>
+                          <a class="card" data-keywords="estacionamento bicicleta bicicletas bike velo cycling mubi" href="https://cidadeciclavel.mubi.pt/s/41.551397577287304,-8.421276538676473" target="_blank" rel="noopener noreferrer">
+                            <div class="icon-wrapper tone-emerald"><i class="fa-solid fa-bicycle" aria-hidden="true"></i></div>
+                            <div class="card-body">
+                              <span class="card-text" id="label-parking-bike">Estacionamento (Bicicletas)</span>
+                              <span class="card-subtitle" id="sub-parking-bike">Mapa de estacionamento ciclável</span>
+                            </div>
+                            <i class="fa-solid fa-arrow-up-right-from-square card-ext-icon" aria-hidden="true"></i>
+                          </a>
 
-                      <a class="card" id="link-park4night" data-keywords="autocaravana autocaravanas campervan campervans camping-car motorhome caravan park4night pernoita" href="https://park4night.com/pt/search?lat=41.5454&lng=-8.4265&z=13" target="_blank" rel="noopener noreferrer">
-                        <div class="icon-wrapper tone-amber"><i class="fa-solid fa-caravan" aria-hidden="true"></i></div>
-                        <div class="card-body">
-                          <span class="card-text" id="label-park4night">Autocaravanas (Park4Night)</span>
-                          <span class="card-subtitle" id="sub-park4night">Áreas de serviço e pernoita em Braga</span>
+                          <a class="card" id="link-park4night" data-keywords="autocaravana autocaravanas campervan campervans camping-car motorhome caravan park4night pernoita" href="https://park4night.com/pt/search?lat=41.5454&lng=-8.4265&z=13" target="_blank" rel="noopener noreferrer">
+                            <div class="icon-wrapper tone-amber"><i class="fa-solid fa-caravan" aria-hidden="true"></i></div>
+                            <div class="card-body">
+                              <span class="card-text" id="label-park4night">Autocaravanas (Park4Night)</span>
+                              <span class="card-subtitle" id="sub-park4night">Áreas de serviço e pernoita em Braga</span>
+                            </div>
+                            <i class="fa-solid fa-arrow-up-right-from-square card-ext-icon" aria-hidden="true"></i>
+                          </a>
                         </div>
-                        <i class="fa-solid fa-arrow-up-right-from-square card-ext-icon" aria-hidden="true"></i>
-                      </a>
+                      </div>
+
+                      <div class="service-subgroup" data-subgroup="parking-meters">
+                        <div class="service-subgroup-header">
+                          <h3 class="service-subgroup-title" id="subgroup-parking-meters"><i class="fa-solid fa-coins" aria-hidden="true"></i> <span id="subgroup-parking-meters-label">Parquímetros Exteriores</span></h3>
+                          <span class="service-subgroup-hint" id="subgroup-parking-meters-hint">Pagamento no parquímetro ou via app</span>
+                        </div>
+                        <div class="parking-meters-box">
+                          <p class="parking-meters-desc" id="parking-meters-desc">Os visitantes podem pagar o estacionamento diretamente nos parquímetros ou, de forma ainda mais cómoda, através de aplicações móveis como a Via Verde Estacionar ou a iParque Driver. Assim, é possível iniciar, prolongar ou terminar o estacionamento com apenas alguns toques no telemóvel.</p>
+                          <div class="parking-rates-wrap">
+                            <h4 class="parking-rates-title"><i class="fa-solid fa-tag" aria-hidden="true"></i> <span id="parking-rates-title">Preços do estacionamento</span></h4>
+                            <div class="parking-rates-grid">
+                              <div class="parking-rate-item">
+                                <span class="parking-rate-duration" id="rate-15min-label">15 minutos</span>
+                                <strong class="parking-rate-price">0,25€</strong>
+                              </div>
+                              <div class="parking-rate-item">
+                                <span class="parking-rate-duration" id="rate-1h-label">1 hora</span>
+                                <strong class="parking-rate-price">1,00€</strong>
+                              </div>
+                              <div class="parking-rate-item">
+                                <span class="parking-rate-duration" id="rate-2h-label">2 horas</span>
+                                <strong class="parking-rate-price">2,00€</strong>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="card-grid">
+                          <a class="card" id="link-viaverde-estacionar" data-keywords="parquimetro parquimetros estacionamento exterior rua via verde estacionar app tarifas 0,25 1,00 2,00" href="https://www.viaverde.pt/particulares/servicos/estacionamento" target="_blank" rel="noopener noreferrer">
+                            <div class="icon-wrapper tone-emerald"><i class="fa-solid fa-mobile-screen-button" aria-hidden="true"></i></div>
+                            <div class="card-body">
+                              <span class="card-text" id="label-viaverde-estacionar">Via Verde Estacionar</span>
+                              <span class="card-subtitle" id="sub-viaverde-estacionar">Iniciar, prolongar ou terminar estacionamento na app</span>
+                            </div>
+                            <i class="fa-solid fa-arrow-up-right-from-square card-ext-icon" aria-hidden="true"></i>
+                          </a>
+
+                          <a class="card" id="link-iparque" data-keywords="parquimetro parquimetros estacionamento exterior rua iparque driver app tarifas 0,25 1,00 2,00" href="https://driver.iparque.pt/" target="_blank" rel="noopener noreferrer">
+                            <div class="icon-wrapper tone-sky"><i class="fa-solid fa-mobile-screen-button" aria-hidden="true"></i></div>
+                            <div class="card-body">
+                              <span class="card-text" id="label-iparque">iParque Driver</span>
+                              <span class="card-subtitle" id="sub-iparque">Pagamento móvel de parquímetros em Braga</span>
+                            </div>
+                            <i class="fa-solid fa-arrow-up-right-from-square card-ext-icon" aria-hidden="true"></i>
+                          </a>
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </details>
@@ -3451,6 +4066,6 @@
     </div>
   </div>
 
-  <script type="module" src="/public/js/main.js?v=6"></script>
+  <script type="module" src="/public/js/main.js?v=9"></script>
 </body>
 </html>
