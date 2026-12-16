@@ -28,7 +28,16 @@ app.use((req, res, next) => {
 });
 
 // Serve static files from the current directory (ignoring dotfiles like .env)
-app.use(express.static('.', { dotfiles: 'ignore' }));
+app.use(
+  express.static('.', {
+    dotfiles: 'ignore',
+    setHeaders: (res, filePath) => {
+      if (filePath.endsWith('.html')) {
+        res.setHeader('Cache-Control', 'no-cache');
+      }
+    }
+  })
+);
 
 app.listen(PORT, '0.0.0.0', () => {
   console.info(`Server running on http://0.0.0.0:${PORT}`);

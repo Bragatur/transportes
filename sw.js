@@ -20,7 +20,7 @@
  * - Cleaning outdated cache versions automatically on activation.
  */
 
-const CACHE_NAME = 'braga-mobility-v9';
+const CACHE_NAME = 'braga-mobility-v12';
 
 const PRECACHE_URLS = [
   '/',
@@ -47,16 +47,20 @@ const PRECACHE_URLS = [
   '/public/js/config.js',
   '/public/js/logger.js',
   '/public/js/translations.js',
+  '/public/js/translationsExtra.js',
   '/public/js/i18n.js',
   '/public/js/accordions.js',
   '/public/js/search.js',
+  '/public/js/homeSearch.js',
   '/public/js/navigation.js',
   '/public/js/privacyModal.js',
   '/public/js/guideModal.js',
+  '/public/js/parkingModal.js',
   '/public/js/tubApiClient.js',
   '/public/js/tubFavorites.js',
   '/public/js/tubPlanner.js',
   '/public/js/tubLive.js',
+  '/public/js/sanctuariesLive.js',
   '/public/js/pwa.js',
   '/public/js/loader.js',
   '/public/js/main.js'

@@ -3,9 +3,9 @@
  *
  * This module groups all configurable parameters for the "Mobilidade em Braga"
  * web application into a single source of truth. By centralizing storage keys,
- * supported languages, route hashes, timing thresholds, accordion behavior,
- * operator logo assets, and external service links, updates can be made safely
- * without hunting through markup or logic.
+ * supported languages (PT, EN, ES, FR, DE, IT), route hashes, timing thresholds,
+ * accordion behavior, operator logo assets, and external service links, updates
+ * can be made safely without hunting through markup or logic.
  *
  * Use cases:
  * - Adjusting supported languages and default fallback language.
@@ -20,14 +20,16 @@ export const APP_CONFIG = {
   defaultLang: 'pt',
 
   /** Ordered list of supported ISO 639-1 language codes */
-  supportedLangs: ['pt', 'en', 'es', 'fr'],
+  supportedLangs: ['pt', 'en', 'es', 'fr', 'de', 'it'],
 
   /** Human-readable display labels for the language dropdown */
   languageLabels: {
     pt: 'Português',
     en: 'English',
     es: 'Español',
-    fr: 'Français'
+    fr: 'Français',
+    de: 'Deutsch',
+    it: 'Italiano'
   },
 
   /** Compact language codes rendered inside the top-right switcher button */
@@ -35,7 +37,9 @@ export const APP_CONFIG = {
     pt: 'PT',
     en: 'EN',
     es: 'ES',
-    fr: 'FR'
+    fr: 'FR',
+    de: 'DE',
+    it: 'IT'
   },
 
   /** LocalStorage keys used to persist user preferences */
@@ -72,7 +76,8 @@ export const APP_CONFIG = {
   routes: {
     home: '',
     arrive: '#viajar',
-    around: '#cidade'
+    around: '#cidade',
+    parking: '#estacionamento'
   },
 
   /** Transition duration (ms) used when switching between Home and Section views */
@@ -116,6 +121,17 @@ export const APP_CONFIG = {
       en: 'https://www.cp.pt/passageiros/en',
       es: 'https://www.cp.pt/passageiros/en',
       fr: 'https://www.cp.pt/passageiros/en',
+      de: 'https://www.cp.pt/passageiros/en',
+      it: 'https://www.cp.pt/passageiros/en',
+      default: 'https://www.cp.pt/passageiros/pt'
+    },
+    'link-airport-cp': {
+      pt: 'https://www.cp.pt/passageiros/pt',
+      en: 'https://www.cp.pt/passageiros/en',
+      es: 'https://www.cp.pt/passageiros/en',
+      fr: 'https://www.cp.pt/passageiros/en',
+      de: 'https://www.cp.pt/passageiros/en',
+      it: 'https://www.cp.pt/passageiros/en',
       default: 'https://www.cp.pt/passageiros/pt'
     },
     'link-flix': {
@@ -123,6 +139,8 @@ export const APP_CONFIG = {
       en: 'https://global.flixbus.com/',
       es: 'https://www.flixbus.es/',
       fr: 'https://www.flixbus.fr/',
+      de: 'https://www.flixbus.de/',
+      it: 'https://www.flixbus.it/',
       default: 'https://www.flixbus.pt/'
     },
     'link-get': {
@@ -130,6 +148,17 @@ export const APP_CONFIG = {
       en: 'https://www.getbus.eu/en/',
       es: 'https://www.getbus.eu/en/',
       fr: 'https://www.getbus.eu/en/',
+      de: 'https://www.getbus.eu/en/',
+      it: 'https://www.getbus.eu/en/',
+      default: 'https://www.getbus.eu/pt/'
+    },
+    'link-airport-getbus': {
+      pt: 'https://www.getbus.eu/pt/',
+      en: 'https://www.getbus.eu/en/',
+      es: 'https://www.getbus.eu/en/',
+      fr: 'https://www.getbus.eu/en/',
+      de: 'https://www.getbus.eu/en/',
+      it: 'https://www.getbus.eu/en/',
       default: 'https://www.getbus.eu/pt/'
     },
     'link-viaverde': {
@@ -137,6 +166,8 @@ export const APP_CONFIG = {
       en: 'https://visitors.viaverde.pt/en',
       es: 'https://visitors.viaverde.pt/es',
       fr: 'https://visitors.viaverde.pt/fr',
+      de: 'https://visitors.viaverde.pt/en',
+      it: 'https://visitors.viaverde.pt/en',
       default: 'https://visitors.viaverde.pt/pt'
     },
     'link-ana': {
@@ -144,6 +175,8 @@ export const APP_CONFIG = {
       en: 'https://www.aeroportoporto.pt/en/opo/home',
       es: 'https://www.aeroportoporto.pt/es/opo/home',
       fr: 'https://www.aeroportoporto.pt/fr/opo/home',
+      de: 'https://www.aeroportoporto.pt/en/opo/home',
+      it: 'https://www.aeroportoporto.pt/en/opo/home',
       default: 'https://www.aeroportoporto.pt/pt/opo/home'
     },
     'link-skyscanner': {
@@ -151,6 +184,8 @@ export const APP_CONFIG = {
       en: 'https://www.skyscanner.net/',
       es: 'https://www.skyscanner.es/',
       fr: 'https://www.skyscanner.fr/',
+      de: 'https://www.skyscanner.de/',
+      it: 'https://www.skyscanner.it/',
       default: 'https://www.skyscanner.pt/'
     },
     'link-kayak': {
@@ -158,6 +193,8 @@ export const APP_CONFIG = {
       en: 'https://www.kayak.com/cars',
       es: 'https://www.kayak.es/cars',
       fr: 'https://www.kayak.fr/cars',
+      de: 'https://www.kayak.de/cars',
+      it: 'https://www.kayak.it/cars',
       default: 'https://www.kayak.pt/cars'
     },
     'link-blablacar': {
@@ -165,6 +202,8 @@ export const APP_CONFIG = {
       en: 'https://www.blablacar.co.uk/',
       es: 'https://www.blablacar.es/',
       fr: 'https://www.blablacar.fr/',
+      de: 'https://www.blablacar.de/',
+      it: 'https://www.blablacar.it/',
       default: 'https://www.blablacar.pt/'
     },
     'link-park4night': {
@@ -172,6 +211,8 @@ export const APP_CONFIG = {
       en: 'https://park4night.com/en/search?lat=41.5454&lng=-8.4265&z=13',
       es: 'https://park4night.com/es/search?lat=41.5454&lng=-8.4265&z=13',
       fr: 'https://park4night.com/fr/search?lat=41.5454&lng=-8.4265&z=13',
+      de: 'https://park4night.com/de/search?lat=41.5454&lng=-8.4265&z=13',
+      it: 'https://park4night.com/it/search?lat=41.5454&lng=-8.4265&z=13',
       default: 'https://park4night.com/en/search?lat=41.5454&lng=-8.4265&z=13'
     },
     'link-uber': {
@@ -179,6 +220,8 @@ export const APP_CONFIG = {
       en: 'https://www.uber.com/pt/en/',
       es: 'https://www.uber.com/es/es/',
       fr: 'https://www.uber.com/fr/fr/',
+      de: 'https://www.uber.com/de/de/',
+      it: 'https://www.uber.com/it/it/',
       default: 'https://www.uber.com/pt/pt/'
     },
     'link-bolt': {
@@ -186,6 +229,8 @@ export const APP_CONFIG = {
       en: 'https://www.bolt.eu/en/',
       es: 'https://www.bolt.eu/es-es/',
       fr: 'https://www.bolt.eu/fr-fr/',
+      de: 'https://www.bolt.eu/de-de/',
+      it: 'https://www.bolt.eu/it-it/',
       default: 'https://www.bolt.eu/'
     },
     'link-mobie': {
@@ -193,6 +238,8 @@ export const APP_CONFIG = {
       en: 'https://www.mobie.pt/en/chargevehicle/findachargingstation',
       es: 'https://www.mobie.pt/en/chargevehicle/findachargingstation',
       fr: 'https://www.mobie.pt/en/chargevehicle/findachargingstation',
+      de: 'https://www.mobie.pt/en/chargevehicle/findachargingstation',
+      it: 'https://www.mobie.pt/en/chargevehicle/findachargingstation',
       default: 'https://www.mobie.pt/en/chargevehicle/findachargingstation'
     },
     'link-electromaps': {
@@ -200,6 +247,8 @@ export const APP_CONFIG = {
       en: 'https://www.electromaps.com/en',
       es: 'https://www.electromaps.com/es',
       fr: 'https://www.electromaps.com/fr',
+      de: 'https://www.electromaps.com/de',
+      it: 'https://www.electromaps.com/it',
       default: 'https://www.electromaps.com/pt'
     }
   }

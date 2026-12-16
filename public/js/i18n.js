@@ -190,6 +190,23 @@ export function setLanguage(lang, persist = false) {
     searchClearBtn.setAttribute('aria-label', dict.searchClearAria);
   }
 
+  const homeSearchInput = document.getElementById('home-search-input');
+  if (homeSearchInput) {
+    homeSearchInput.placeholder = dict.homeSearchPlaceholder;
+    homeSearchInput.setAttribute('aria-label', dict.homeSearchAriaLabel);
+  }
+
+  const homeSearchClear = document.getElementById('home-search-clear');
+  if (homeSearchClear) {
+    homeSearchClear.setAttribute('aria-label', dict.searchClearAria);
+  }
+
+  const sanctuariesRefreshBtn = document.getElementById('sanctuaries-live-refresh');
+  if (sanctuariesRefreshBtn) {
+    sanctuariesRefreshBtn.setAttribute('aria-label', dict.sanctuariesRefreshAria);
+    sanctuariesRefreshBtn.setAttribute('title', dict.sanctuariesRefreshAria);
+  }
+
   const brandHomeBtn = document.getElementById('brand-home-btn');
   if (brandHomeBtn) {
     brandHomeBtn.setAttribute('aria-label', dict.brandHomeAria);

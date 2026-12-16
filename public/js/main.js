@@ -19,7 +19,10 @@ import { initNavigation, getActiveView, showSection } from './navigation.js';
 import { initSearch, applyServiceSearch, clearServiceSearch } from './search.js';
 import { initPrivacyModal } from './privacyModal.js';
 import { initGuideModal } from './guideModal.js';
+import { initParkingModal } from './parkingModal.js';
 import { initTubLive, activateTubLive, deactivateTubLive } from './tubLive.js';
+import { initSanctuariesLive, loadSanctuariesLive } from './sanctuariesLive.js';
+import { initHomeSearch, clearHomeSearch } from './homeSearch.js';
 import { initPwa } from './pwa.js';
 import { initLoader } from './loader.js';
 
@@ -53,6 +56,24 @@ export function bootstrapApp() {
   initLogoFallbacks();
   initAccordions();
 
+  let pendingAccordionToOpen = null;
+
+  const navigateAndOpenAccordion = (sectionId, accordionId) => {
+    pendingAccordionToOpen = accordionId || null;
+    if (getActiveView() === sectionId && accordionId) {
+      pendingAccordionToOpen = null;
+      const targetAcc = document.getElementById(accordionId);
+      if (targetAcc) {
+        targetAcc.open = true;
+        targetAcc.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+      if (accordionId === 'tub-live-accordion') activateTubLive();
+      if (accordionId === 'sanctuaries-accordion') loadSanctuariesLive(false);
+      return;
+    }
+    showSection(sectionId, true);
+  };
+
   initSearch({
     getActiveSection: () => {
       const view = getActiveView();
@@ -69,13 +90,78 @@ export function bootstrapApp() {
     }
   });
 
+  initSanctuariesLive({
+    onOpenTubLive: () => {
+      navigateAndOpenAccordion('around', 'tub-live-accordion');
+    }
+  });
+
+  initHomeSearch({
+    onNavigateToSection: (sectionId, accordionId) => {
+      navigateAndOpenAccordion(sectionId, accordionId);
+    },
+    onNavigateToParking: () => {
+      showSection('parking', true);
+    }
+  });
+
+  // Wire 1-tap Home Quick Shortcuts
+  const quickTubBtn = document.getElementById('quick-btn-tub');
+  if (quickTubBtn) {
+    quickTubBtn.addEventListener('click', () => {
+      clearHomeSearch(false);
+      navigateAndOpenAccordion('around', 'tub-live-accordion');
+    });
+  }
+
+  const quickBomJesusBtn = document.getElementById('quick-btn-bomjesus');
+  if (quickBomJesusBtn) {
+    quickBomJesusBtn.addEventListener('click', () => {
+      clearHomeSearch(false);
+      navigateAndOpenAccordion('around', 'sanctuaries-accordion');
+    });
+  }
+
+  const quickParkingBtn = document.getElementById('quick-btn-parking');
+  if (quickParkingBtn) {
+    quickParkingBtn.addEventListener('click', () => {
+      clearHomeSearch(false);
+      showSection('parking', true);
+    });
+  }
+
+  const quickAirportBtn = document.getElementById('quick-btn-airport');
+  if (quickAirportBtn) {
+    quickAirportBtn.addEventListener('click', () => {
+      clearHomeSearch(false);
+      navigateAndOpenAccordion('arrive', 'plane-accordion');
+    });
+  }
+
   initNavigation({
     onViewChanged: (viewId) => {
       if (viewId === 'home') {
+        pendingAccordionToOpen = null;
         clearServiceSearch(false);
+        deactivateTubLive();
+      } else if (viewId === 'parking') {
+        pendingAccordionToOpen = null;
         deactivateTubLive();
       } else {
         applyServiceSearch();
+        const targetAccId = pendingAccordionToOpen;
+        pendingAccordionToOpen = null;
+
+        if (targetAccId) {
+          const targetAcc = document.getElementById(targetAccId);
+          if (targetAcc) {
+            targetAcc.open = true;
+          }
+          if (targetAccId === 'sanctuaries-accordion') {
+            loadSanctuariesLive(false);
+          }
+        }
+
         if (viewId === 'around') {
           activateTubLive();
         } else {
@@ -87,6 +173,14 @@ export function bootstrapApp() {
 
   initPrivacyModal();
   initGuideModal();
+  initParkingModal({
+    onOpenParking: () => {
+      showSection('parking', true);
+    },
+    onBackToCity: () => {
+      navigateAndOpenAccordion('around', 'parking-accordion');
+    }
+  });
   initPwa();
   initLoader();
 }

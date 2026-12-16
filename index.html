@@ -971,6 +971,25 @@
       transform: translate(1px, -1px);
     }
 
+    button.card.card--interactive {
+      width: 100%;
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .card-chevron-icon {
+      font-size: 0.78rem;
+      color: rgba(255, 255, 255, 0.36);
+      flex-shrink: 0;
+      transition: color 0.18s ease, transform 0.18s ease;
+    }
+
+    .card:hover .card-chevron-icon {
+      color: var(--accent);
+      transform: translateX(2px);
+    }
+
     /* --- SUBGRUPOS & SEPARAÇÃO DE MOBILIDADE --- */
     .service-subgroups {
       display: flex;
@@ -1521,6 +1540,152 @@
     .modal-body li strong { color: #f1f5f9; }
     .modal-body a { color: var(--accent); text-decoration: underline; }
 
+    /* --- VISTA INTEGRADA: ESTACIONAMENTOS EM BRAGA (SOBRE O FUNDO DA APP) --- */
+    .parking-view-section {
+      width: 100%;
+    }
+
+    .parking-view-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      width: 100%;
+    }
+
+    .parking-view-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px 16px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .parking-view-heading {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .parking-view-title {
+      margin: 0;
+      font-size: 1.18rem;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .parking-view-title i {
+      color: var(--accent);
+    }
+
+    .parking-view-subtitle {
+      margin: 0;
+      font-size: 0.86rem;
+      line-height: 1.5;
+      color: var(--text-muted);
+    }
+
+    .parking-back-btn {
+      height: 38px;
+      padding: 0 13px;
+      border-radius: 10px;
+      border: 1px solid var(--hairline-strong);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
+    }
+
+    .parking-back-btn i {
+      color: var(--accent);
+      font-size: 0.8rem;
+    }
+
+    .parking-back-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: var(--accent-border);
+    }
+
+    .parking-back-btn:active {
+      transform: scale(0.98);
+    }
+
+    .parking-holiday-banner {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 15px;
+      border-radius: 12px;
+      background: rgba(52, 211, 153, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.36);
+      color: #6ee7b7;
+      font-size: 0.88rem;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    .parking-holiday-banner i {
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+
+    .parking-schedule-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .parking-schedule-card {
+      background: var(--surface-card);
+      border: 1px solid var(--hairline);
+      border-radius: 13px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: flex-start;
+      gap: 13px;
+    }
+
+    .parking-schedule-body {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .parking-schedule-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.3;
+    }
+
+    .parking-schedule-note {
+      margin: 0;
+      font-size: 0.82rem;
+      line-height: 1.5;
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 600px) {
+      .parking-schedule-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
     .modal-footer {
       padding: 16px 28px;
       border-top: 1px solid var(--hairline);
@@ -1564,6 +1729,482 @@
 
     .home-menu-wrap .home-menu-grid {
       margin: 0;
+    }
+
+    /* --- PESQUISA GLOBAL NA HOME --- */
+    .home-search-wrap {
+      width: 100%;
+      max-width: 684px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      text-align: left;
+    }
+
+    .home-search-results {
+      background: rgba(15, 18, 25, 0.92);
+      border: 1px solid var(--hairline-strong);
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: 0 16px 34px rgba(0, 0, 0, 0.36);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      max-height: 360px;
+      overflow-y: auto;
+    }
+
+    .home-search-group-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      padding: 4px 8px 2px;
+    }
+
+    .home-search-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .home-search-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid transparent;
+      color: var(--text-main);
+      text-decoration: none;
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.16s ease, border-color 0.16s ease;
+    }
+
+    .home-search-item:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: var(--accent-border);
+    }
+
+    .home-search-item-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .home-search-item-title {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .home-search-item-sub {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .home-search-item-icon {
+      font-size: 0.74rem;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .home-search-empty {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 12px 10px;
+      color: var(--text-muted);
+      font-size: 0.84rem;
+    }
+
+    .home-search-empty i {
+      color: var(--accent);
+    }
+
+    /* --- ATALHOS RÁPIDOS NA HOME (1 TOQUE) --- */
+    .home-quick-wrap {
+      width: 100%;
+      max-width: 684px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 6px;
+      text-align: left;
+    }
+
+    .home-quick-title {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-subtle);
+      padding: 0 2px;
+    }
+
+    .home-quick-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      width: 100%;
+    }
+
+    .home-quick-btn {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 11px 13px;
+      border-radius: 13px;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid var(--hairline);
+      color: var(--text-main);
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), background 0.18s ease, border-color 0.18s ease;
+    }
+
+    .home-quick-btn:hover {
+      background: rgba(255, 255, 255, 0.09);
+      border-color: var(--accent-border);
+      transform: translateY(-1px);
+    }
+
+    .home-quick-btn:active {
+      transform: scale(0.99);
+    }
+
+    .home-quick-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 0.92rem;
+    }
+
+    .home-quick-body {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .home-quick-label {
+      font-size: 0.87rem;
+      font-weight: 600;
+      color: #ffffff;
+      line-height: 1.25;
+    }
+
+    .home-quick-sub {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      line-height: 1.3;
+      opacity: 0.88;
+    }
+
+    /* --- COMPARADOR RÁPIDO AEROPORTO OPO <-> BRAGA --- */
+    .airport-compare-wrap {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--hairline);
+      border-radius: 13px;
+      padding: 13px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .airport-compare-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 4px 12px;
+    }
+
+    .airport-compare-title {
+      margin: 0;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .airport-compare-hint {
+      font-size: 0.75rem;
+      color: var(--text-subtle);
+    }
+
+    .airport-compare-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 9px;
+    }
+
+    .airport-compare-card {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 11px 12px;
+      border-radius: 11px;
+      background: rgba(12, 14, 19, 0.56);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+      text-decoration: none;
+      transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+    }
+
+    .airport-compare-card:hover {
+      background: rgba(255, 255, 255, 0.075);
+      border-color: var(--accent-border);
+      transform: translateY(-1px);
+    }
+
+    .airport-compare-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .airport-compare-name {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .airport-compare-name i {
+      color: var(--accent);
+      font-size: 0.82rem;
+    }
+
+    .airport-compare-time {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .airport-compare-desc {
+      font-size: 0.76rem;
+      line-height: 1.45;
+      color: var(--text-muted);
+    }
+
+    /* --- WIDGET PARTIDAS AO VIVO BOM JESUS (LINHA 2) & SAMEIRO (LINHA 88) --- */
+    .sanctuaries-live-box {
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid var(--hairline);
+      border-radius: 13px;
+      padding: 13px 15px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sanctuaries-live-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .sanctuaries-live-heading {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .sanctuaries-live-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .sanctuaries-live-title i {
+      color: var(--accent);
+    }
+
+    .sanctuaries-live-from {
+      font-size: 0.74rem;
+      color: var(--text-subtle);
+    }
+
+    .sanctuaries-live-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sanctuaries-live-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: rgba(12, 14, 19, 0.56);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .sanctuaries-live-line-info {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .sanctuaries-line-badge {
+      min-width: 32px;
+      height: 26px;
+      padding: 0 7px;
+      border-radius: 7px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .sanctuaries-line-badge--gold {
+      background: rgba(226, 184, 102, 0.16);
+      border: 1px solid rgba(226, 184, 102, 0.42);
+      color: var(--accent);
+    }
+
+    .sanctuaries-line-badge--sky {
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.36);
+      color: #7dd3fc;
+    }
+
+    .sanctuaries-live-dest {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    .sanctuaries-live-times {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .sanctuaries-time-chip {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 5px;
+      padding: 4px 8px;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--hairline);
+      font-size: 0.77rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-muted);
+    }
+
+    .sanctuaries-time-chip--next {
+      background: rgba(226, 184, 102, 0.12);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+
+    .sanctuaries-time-clock {
+      font-size: 0.72rem;
+      opacity: 0.78;
+    }
+
+    .sanctuaries-live-none {
+      font-size: 0.78rem;
+      color: var(--text-subtle);
+    }
+
+    .sanctuaries-live-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 4px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .sanctuaries-live-status i {
+      color: var(--accent);
+    }
+
+    .sanctuaries-live-status--error i {
+      color: #fca5a5;
+    }
+
+    .sanctuaries-live-footer {
+      display: flex;
+      justify-content: flex-end;
+      padding-top: 2px;
+    }
+
+    .sanctuaries-open-tub-btn {
+      background: transparent;
+      border: none;
+      padding: 4px 2px;
+      color: var(--accent);
+      font-family: inherit;
+      font-size: 0.79rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: color 0.16s ease;
+    }
+
+    .sanctuaries-open-tub-btn:hover {
+      color: #f4d692;
+      text-decoration: underline;
+    }
+
+    @media (max-width: 680px) {
+      .home-quick-grid,
+      .airport-compare-grid {
+        grid-template-columns: 1fr;
+      }
     }
 
     .tub-live-panel {
@@ -2852,6 +3493,25 @@
 
             <!-- MENU INICIAL -->
             <div id="home-menu" class="home-menu-wrap">
+              <!-- Pesquisa global instantânea (Viajar para Braga + Na Cidade + Estacionamento) -->
+              <div class="home-search-wrap">
+                <div class="search-input-box">
+                  <i class="fa-solid fa-magnifying-glass search-icon" aria-hidden="true"></i>
+                  <input
+                    type="search"
+                    id="home-search-input"
+                    class="search-input"
+                    placeholder="Pesquisar tudo: Bom Jesus, aeroporto, portagens, estacionar, TUB..."
+                    aria-label="Pesquisar em todos os serviços de mobilidade em Braga"
+                    autocomplete="off"
+                  />
+                  <button type="button" id="home-search-clear" class="search-clear-btn" aria-label="Limpar pesquisa">
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                  </button>
+                </div>
+                <div id="home-search-results" class="home-search-results is-hidden" role="region" aria-live="polite"></div>
+              </div>
+
               <div class="home-menu-grid">
                 <button type="button" id="home-btn-arrive" class="home-btn">
                   <i class="fa-solid fa-map-location-dot" aria-hidden="true"></i>
@@ -2869,6 +3529,44 @@
                   </span>
                   <i class="fa-solid fa-chevron-right home-btn-arrow" aria-hidden="true"></i>
                 </button>
+              </div>
+
+              <!-- Atalhos rápidos de 1 toque -->
+              <div class="home-quick-wrap">
+                <span class="home-quick-title" id="home-quick-title">Acesso rápido</span>
+                <div class="home-quick-grid">
+                  <button type="button" id="quick-btn-tub" class="home-quick-btn">
+                    <span class="home-quick-icon icon-wrapper tone-gold"><i class="fa-solid fa-clock" aria-hidden="true"></i></span>
+                    <span class="home-quick-body">
+                      <span class="home-quick-label" id="quick-tub-label">Próximo TUB</span>
+                      <span class="home-quick-sub" id="quick-tub-sub">Horários em direto e rotas</span>
+                    </span>
+                  </button>
+
+                  <button type="button" id="quick-btn-bomjesus" class="home-quick-btn">
+                    <span class="home-quick-icon icon-wrapper tone-emerald"><i class="fa-solid fa-mountain" aria-hidden="true"></i></span>
+                    <span class="home-quick-body">
+                      <span class="home-quick-label" id="quick-bomjesus-label">Bom Jesus &amp; Sameiro</span>
+                      <span class="home-quick-sub" id="quick-bomjesus-sub">Linhas 2 e 88 ao vivo + elevador</span>
+                    </span>
+                  </button>
+
+                  <button type="button" id="quick-btn-parking" class="home-quick-btn">
+                    <span class="home-quick-icon icon-wrapper tone-sky"><i class="fa-solid fa-square-parking" aria-hidden="true"></i></span>
+                    <span class="home-quick-body">
+                      <span class="home-quick-label" id="quick-parking-label">Estacionar agora</span>
+                      <span class="home-quick-sub" id="quick-parking-sub">Horários, tarifas e apps</span>
+                    </span>
+                  </button>
+
+                  <button type="button" id="quick-btn-airport" class="home-quick-btn">
+                    <span class="home-quick-icon icon-wrapper tone-amber"><i class="fa-solid fa-plane-arrival" aria-hidden="true"></i></span>
+                    <span class="home-quick-body">
+                      <span class="home-quick-label" id="quick-airport-label">Aeroporto OPO ↔ Braga</span>
+                      <span class="home-quick-sub" id="quick-airport-sub">GetBus, comboio e carro</span>
+                    </span>
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -3196,7 +3894,7 @@
                   </div>
                 </details>
 
-                <details class="service-accordion">
+                <details class="service-accordion" id="plane-accordion">
                   <summary class="section-title">
                     <span class="summary-left-wrap">
                       <span class="summary-left" id="plane-heading"><i class="fas fa-plane-departure" aria-hidden="true"></i> Avião</span>
@@ -3208,6 +3906,40 @@
                       <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
                       <span id="tip-plane">O Aeroporto do Porto (OPO) fica a cerca de 45 min de Braga, com ligação direta de autocarro (GetBus) ou comboio (CP).</span>
                     </p>
+
+                    <!-- Comparador rápido Aeroporto do Porto (OPO) <-> Braga -->
+                    <div class="airport-compare-wrap">
+                      <div class="airport-compare-header">
+                        <h3 class="airport-compare-title"><i class="fa-solid fa-route" aria-hidden="true"></i> <span id="airport-compare-title">Como ir do Aeroporto do Porto (OPO) para Braga</span></h3>
+                        <span class="airport-compare-hint" id="airport-compare-hint">Comparação rápida das 3 opções principais</span>
+                      </div>
+                      <div class="airport-compare-grid">
+                        <a class="airport-compare-card" id="link-airport-getbus" href="https://www.getbus.eu/pt/" target="_blank" rel="noopener noreferrer">
+                          <div class="airport-compare-top">
+                            <span class="airport-compare-name"><i class="fa-solid fa-bus" aria-hidden="true"></i> <span id="airport-getbus-title">GetBus Direto</span></span>
+                            <span class="airport-compare-time" id="airport-getbus-time">~50 min</span>
+                          </div>
+                          <span class="airport-compare-desc" id="airport-getbus-desc">Autocarro direto do terminal até à Central de Camionagem (CCTB).</span>
+                        </a>
+
+                        <a class="airport-compare-card" id="link-airport-cp" href="https://www.cp.pt/passageiros/pt" target="_blank" rel="noopener noreferrer">
+                          <div class="airport-compare-top">
+                            <span class="airport-compare-name"><i class="fa-solid fa-train" aria-hidden="true"></i> <span id="airport-train-title">Metro + Comboio CP</span></span>
+                            <span class="airport-compare-time" id="airport-train-time">~1h30</span>
+                          </div>
+                          <span class="airport-compare-desc" id="airport-train-desc">Metro Linha E até Campanhã + comboio Urbano CP direto para Braga.</span>
+                        </a>
+
+                        <a class="airport-compare-card" id="link-airport-car" href="https://www.google.com/maps/dir/?api=1&origin=Aeroporto+Francisco+S%C3%A1+Carneiro,+Porto&destination=Braga&travelmode=driving" target="_blank" rel="noopener noreferrer">
+                          <div class="airport-compare-top">
+                            <span class="airport-compare-name"><i class="fa-solid fa-car" aria-hidden="true"></i> <span id="airport-car-title">Carro / Táxi (A3)</span></span>
+                            <span class="airport-compare-time" id="airport-car-time">~45 min</span>
+                          </div>
+                          <span class="airport-compare-desc" id="airport-car-desc">Ligação rápida pela autoestrada A3 (~55 km até ao centro).</span>
+                        </a>
+                      </div>
+                    </div>
+
                     <div class="card-grid">
                       <a class="card" id="link-ana" data-keywords="aeroporto airport aeroport opo porto voos flights aviao ana" href="https://www.aeroportoporto.pt/pt/opo/home" target="_blank" rel="noopener noreferrer">
                         <div class="icon-wrapper tone-sky"><i class="fa-solid fa-plane" aria-hidden="true"></i></div>
@@ -3579,7 +4311,7 @@
                   </div>
                 </details>
 
-                <details class="service-accordion">
+                <details class="service-accordion" id="sanctuaries-accordion">
                   <summary class="section-title">
                     <span class="summary-left-wrap">
                       <span class="summary-left" id="sanctuaries-heading"><i class="fas fa-mountain" aria-hidden="true"></i> Bom Jesus &amp; Sameiro</span>
@@ -3591,6 +4323,27 @@
                       <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
                       <span id="tip-sanctuaries">A Linha 2 dos TUB liga o centro ao Elevador do Bom Jesus; a Linha 88 continua até ao Santuário do Sameiro.</span>
                     </p>
+
+                    <!-- Partidas TUB em tempo real para Bom Jesus (Linha 2) e Sameiro (Linha 88) -->
+                    <div id="sanctuaries-live-box" class="sanctuaries-live-box">
+                      <div class="sanctuaries-live-header">
+                        <div class="sanctuaries-live-heading">
+                          <span class="sanctuaries-live-title"><i class="fa-solid fa-bus-simple" aria-hidden="true"></i> <span id="sanctuaries-live-title">Próximas partidas TUB da Av. Central</span></span>
+                          <span class="sanctuaries-live-from" id="sanctuaries-live-from">Paragem: Central I (Av. Central)</span>
+                        </div>
+                        <button type="button" id="sanctuaries-live-refresh" class="tub-icon-btn" aria-label="Atualizar partidas para o Bom Jesus e Sameiro" title="Atualizar partidas para o Bom Jesus e Sameiro">
+                          <i class="fa-solid fa-rotate-right" aria-hidden="true"></i>
+                        </button>
+                      </div>
+                      <div id="sanctuaries-live-rows" class="sanctuaries-live-rows" aria-live="polite"></div>
+                      <div class="sanctuaries-live-footer">
+                        <button type="button" id="sanctuaries-live-open-tub" class="sanctuaries-open-tub-btn">
+                          <span id="sanctuaries-live-open-tub-label">Ver todos os horários TUB</span>
+                          <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                        </button>
+                      </div>
+                    </div>
+
                     <div class="card-grid">
                       <a class="card" data-keywords="bom jesus elevador funicular agua santuario monte turismo" href="https://bomjesus.pt/elevador/" target="_blank" rel="noopener noreferrer">
                         <div class="icon-wrapper tone-gold"><i class="fa-solid fa-cable-car" aria-hidden="true"></i></div>
@@ -3796,94 +4549,41 @@
                   </div>
                 </details>
 
-                <details class="service-accordion">
+                <details class="service-accordion" id="parking-accordion">
                   <summary class="section-title">
                     <span class="summary-left-wrap">
                       <span class="summary-left" id="parking-heading"><i class="fas fa-square-parking" aria-hidden="true"></i> Estacionamento &amp; Autocaravanas</span>
-                      <span class="accordion-count" aria-hidden="true">· 5</span>
+                      <span class="accordion-count" aria-hidden="true">· 3</span>
                     </span>
                   </summary>
                   <div class="accordion-content">
-                    <div class="service-subgroups">
-                      <div class="service-subgroup" data-subgroup="parking-general">
-                        <div class="service-subgroup-header">
-                          <h3 class="service-subgroup-title" id="subgroup-parking-general"><i class="fa-solid fa-square-parking" aria-hidden="true"></i> <span id="subgroup-parking-general-label">Parques &amp; Autocaravanas</span></h3>
+                    <div class="card-grid">
+                      <button type="button" class="card card--interactive" id="open-parking-car-btn" data-keywords="estacionamento parque parking aparcamiento parken parcheggio carro automovel subterraneo superficie parquimetro parquimetros tarifas 0,25 1,00 2,00 eub easypark iparque viaverde feriado gratuito">
+                        <div class="icon-wrapper tone-sky"><i class="fa-solid fa-square-parking" aria-hidden="true"></i></div>
+                        <div class="card-body">
+                          <span class="card-text" id="label-parking-car">Estacionamento (Automóvel)</span>
+                          <span class="card-subtitle" id="sub-parking-car">Parques, horários, tarifas e apps de pagamento em Braga</span>
                         </div>
-                        <div class="card-grid">
-                          <a class="card" data-keywords="estacionamento parque parking aparcamiento carro automovel" href="https://parkingbraga.vercel.app/" target="_blank" rel="noopener noreferrer">
-                            <div class="icon-wrapper tone-sky"><i class="fa-solid fa-square-parking" aria-hidden="true"></i></div>
-                            <div class="card-body">
-                              <span class="card-text" id="label-parking-car">Estacionamento (Automóvel)</span>
-                              <span class="card-subtitle" id="sub-parking-car">Parques de estacionamento em Braga</span>
-                            </div>
-                            <i class="fa-solid fa-arrow-up-right-from-square card-ext-icon" aria-hidden="true"></i>
-                          </a>
+                        <i class="fa-solid fa-chevron-right card-chevron-icon" aria-hidden="true"></i>
+                      </button>
 
-                          <a class="card" data-keywords="estacionamento bicicleta bicicletas bike velo cycling mubi" href="https://cidadeciclavel.mubi.pt/s/41.551397577287304,-8.421276538676473" target="_blank" rel="noopener noreferrer">
-                            <div class="icon-wrapper tone-emerald"><i class="fa-solid fa-bicycle" aria-hidden="true"></i></div>
-                            <div class="card-body">
-                              <span class="card-text" id="label-parking-bike">Estacionamento (Bicicletas)</span>
-                              <span class="card-subtitle" id="sub-parking-bike">Mapa de estacionamento ciclável</span>
-                            </div>
-                            <i class="fa-solid fa-arrow-up-right-from-square card-ext-icon" aria-hidden="true"></i>
-                          </a>
+                      <a class="card" data-keywords="estacionamento bicicleta bicicletas bike velo cycling mubi" href="https://cidadeciclavel.mubi.pt/s/41.551397577287304,-8.421276538676473" target="_blank" rel="noopener noreferrer">
+                        <div class="icon-wrapper tone-emerald"><i class="fa-solid fa-bicycle" aria-hidden="true"></i></div>
+                        <div class="card-body">
+                          <span class="card-text" id="label-parking-bike">Estacionamento (Bicicletas)</span>
+                          <span class="card-subtitle" id="sub-parking-bike">Mapa de estacionamento ciclável</span>
+                        </div>
+                        <i class="fa-solid fa-arrow-up-right-from-square card-ext-icon" aria-hidden="true"></i>
+                      </a>
 
-                          <a class="card" id="link-park4night" data-keywords="autocaravana autocaravanas campervan campervans camping-car motorhome caravan park4night pernoita" href="https://park4night.com/pt/search?lat=41.5454&lng=-8.4265&z=13" target="_blank" rel="noopener noreferrer">
-                            <div class="icon-wrapper tone-amber"><i class="fa-solid fa-caravan" aria-hidden="true"></i></div>
-                            <div class="card-body">
-                              <span class="card-text" id="label-park4night">Autocaravanas (Park4Night)</span>
-                              <span class="card-subtitle" id="sub-park4night">Áreas de serviço e pernoita em Braga</span>
-                            </div>
-                            <i class="fa-solid fa-arrow-up-right-from-square card-ext-icon" aria-hidden="true"></i>
-                          </a>
+                      <a class="card" id="link-park4night" data-keywords="autocaravana autocaravanas campervan campervans camping-car motorhome caravan park4night pernoita" href="https://park4night.com/pt/search?lat=41.5454&lng=-8.4265&z=13" target="_blank" rel="noopener noreferrer">
+                        <div class="icon-wrapper tone-amber"><i class="fa-solid fa-caravan" aria-hidden="true"></i></div>
+                        <div class="card-body">
+                          <span class="card-text" id="label-park4night">Autocaravanas (Park4Night)</span>
+                          <span class="card-subtitle" id="sub-park4night">Áreas de serviço e pernoita em Braga</span>
                         </div>
-                      </div>
-
-                      <div class="service-subgroup" data-subgroup="parking-meters">
-                        <div class="service-subgroup-header">
-                          <h3 class="service-subgroup-title" id="subgroup-parking-meters"><i class="fa-solid fa-coins" aria-hidden="true"></i> <span id="subgroup-parking-meters-label">Parquímetros Exteriores</span></h3>
-                          <span class="service-subgroup-hint" id="subgroup-parking-meters-hint">Pagamento no parquímetro ou via app</span>
-                        </div>
-                        <div class="parking-meters-box">
-                          <p class="parking-meters-desc" id="parking-meters-desc">Os visitantes podem pagar o estacionamento diretamente nos parquímetros ou, de forma ainda mais cómoda, através de aplicações móveis como a Via Verde Estacionar ou a iParque Driver. Assim, é possível iniciar, prolongar ou terminar o estacionamento com apenas alguns toques no telemóvel.</p>
-                          <div class="parking-rates-wrap">
-                            <h4 class="parking-rates-title"><i class="fa-solid fa-tag" aria-hidden="true"></i> <span id="parking-rates-title">Preços do estacionamento</span></h4>
-                            <div class="parking-rates-grid">
-                              <div class="parking-rate-item">
-                                <span class="parking-rate-duration" id="rate-15min-label">15 minutos</span>
-                                <strong class="parking-rate-price">0,25€</strong>
-                              </div>
-                              <div class="parking-rate-item">
-                                <span class="parking-rate-duration" id="rate-1h-label">1 hora</span>
-                                <strong class="parking-rate-price">1,00€</strong>
-                              </div>
-                              <div class="parking-rate-item">
-                                <span class="parking-rate-duration" id="rate-2h-label">2 horas</span>
-                                <strong class="parking-rate-price">2,00€</strong>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                        <div class="card-grid">
-                          <a class="card" id="link-viaverde-estacionar" data-keywords="parquimetro parquimetros estacionamento exterior rua via verde estacionar app tarifas 0,25 1,00 2,00" href="https://www.viaverde.pt/particulares/servicos/estacionamento" target="_blank" rel="noopener noreferrer">
-                            <div class="icon-wrapper tone-emerald"><i class="fa-solid fa-mobile-screen-button" aria-hidden="true"></i></div>
-                            <div class="card-body">
-                              <span class="card-text" id="label-viaverde-estacionar">Via Verde Estacionar</span>
-                              <span class="card-subtitle" id="sub-viaverde-estacionar">Iniciar, prolongar ou terminar estacionamento na app</span>
-                            </div>
-                            <i class="fa-solid fa-arrow-up-right-from-square card-ext-icon" aria-hidden="true"></i>
-                          </a>
-
-                          <a class="card" id="link-iparque" data-keywords="parquimetro parquimetros estacionamento exterior rua iparque driver app tarifas 0,25 1,00 2,00" href="https://driver.iparque.pt/" target="_blank" rel="noopener noreferrer">
-                            <div class="icon-wrapper tone-sky"><i class="fa-solid fa-mobile-screen-button" aria-hidden="true"></i></div>
-                            <div class="card-body">
-                              <span class="card-text" id="label-iparque">iParque Driver</span>
-                              <span class="card-subtitle" id="sub-iparque">Pagamento móvel de parquímetros em Braga</span>
-                            </div>
-                            <i class="fa-solid fa-arrow-up-right-from-square card-ext-icon" aria-hidden="true"></i>
-                          </a>
-                        </div>
-                      </div>
+                        <i class="fa-solid fa-arrow-up-right-from-square card-ext-icon" aria-hidden="true"></i>
+                      </a>
                     </div>
                   </div>
                 </details>
@@ -3994,6 +4694,129 @@
                 </details>
               </div>
             </section>
+
+            <!-- VISTA INTEGRADA: Estacionamentos em Braga (sobre o mesmo fundo da aplicação) -->
+            <section id="section-parking" class="parking-view-section" aria-labelledby="parking-modal-title" style="display: none; width: 100%;">
+              <div class="parking-view-stack">
+                <div class="parking-view-header">
+                  <div class="parking-view-heading">
+                    <h2 class="parking-view-title"><i class="fa-solid fa-square-parking" aria-hidden="true"></i> <span id="parking-modal-title">Estacionamentos em Braga</span></h2>
+                    <p class="parking-view-subtitle" id="parking-modal-subtitle">Escolha uma opção abaixo para ver informações e opções de pagamento.</p>
+                  </div>
+                  <button type="button" id="parking-back-btn" class="parking-back-btn">
+                    <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+                    <span id="parking-back-label">Voltar a Na Cidade</span>
+                  </button>
+                </div>
+
+                <div id="parking-holiday-banner" class="parking-holiday-banner" role="status" aria-live="polite">
+                  <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+                  <span id="parking-holiday-text">Estacionamento à Superfície Gratuito Hoje!</span>
+                </div>
+
+                <div class="parking-schedule-grid">
+                  <div class="parking-schedule-card">
+                    <div class="icon-wrapper tone-gold"><i class="fa-solid fa-car" aria-hidden="true"></i></div>
+                    <div class="parking-schedule-body">
+                      <span class="parking-schedule-title" id="parking-surface-title">Estacionamento à superfície</span>
+                      <p class="parking-schedule-note" id="parking-surface-note">Pago dias úteis (09:00 – 19:00) e sábados (09:00 – 13:00). Gratuito domingos e feriados.</p>
+                    </div>
+                  </div>
+                  <div class="parking-schedule-card">
+                    <div class="icon-wrapper tone-sky"><i class="fa-solid fa-square-parking" aria-hidden="true"></i></div>
+                    <div class="parking-schedule-body">
+                      <span class="parking-schedule-title" id="parking-underground-title">Estacionamento subterrâneo</span>
+                      <p class="parking-schedule-note" id="parking-underground-note">Pago 24 horas.</p>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Tarifas oficiais de parquímetros à superfície (unificadas aqui) -->
+                <div class="parking-meters-box" style="margin-bottom: 0;">
+                  <p class="parking-meters-desc" id="parking-meters-desc">Os visitantes podem pagar o estacionamento à superfície nos parquímetros ou, de forma mais cómoda, através das apps iParque, Via Verde Estacionar ou EasyPark — iniciando, prolongando ou terminando com alguns toques no telemóvel.</p>
+                  <div class="parking-rates-wrap">
+                    <h4 class="parking-rates-title"><i class="fa-solid fa-tag" aria-hidden="true"></i> <span id="parking-rates-title">Preços do estacionamento</span></h4>
+                    <div class="parking-rates-grid">
+                      <div class="parking-rate-item">
+                        <span class="parking-rate-duration" id="rate-15min-label">15 minutos</span>
+                        <strong class="parking-rate-price">0,25€</strong>
+                      </div>
+                      <div class="parking-rate-item">
+                        <span class="parking-rate-duration" id="rate-1h-label">1 hora</span>
+                        <strong class="parking-rate-price">1,00€</strong>
+                      </div>
+                      <div class="parking-rate-item">
+                        <span class="parking-rate-duration" id="rate-2h-label">2 horas</span>
+                        <strong class="parking-rate-price">2,00€</strong>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="service-subgroups">
+                  <div class="service-subgroup">
+                    <div class="service-subgroup-header">
+                      <h3 class="service-subgroup-title"><i class="fa-solid fa-square-parking" aria-hidden="true"></i> <span id="parking-parks-group-label">Parques em Braga</span></h3>
+                      <span class="service-subgroup-hint" id="parking-parks-group-hint">Subterrâneos e estacionamento à superfície</span>
+                    </div>
+                    <div class="card-grid">
+                      <a class="card" id="link-parking-underground" href="https://www.google.com/maps/search/estacionamento+subterr%C3%A2neo+Braga/" target="_blank" rel="noopener noreferrer">
+                        <div class="icon-wrapper tone-sky"><i class="fa-solid fa-square-parking" aria-hidden="true"></i></div>
+                        <div class="card-body">
+                          <span class="card-text" id="parking-underground-label">Estacionamentos Subterrâneos</span>
+                          <span class="card-subtitle" id="parking-underground-sub">Localizar parques subterrâneos no Google Maps</span>
+                        </div>
+                        <i class="fa-solid fa-arrow-up-right-from-square card-ext-icon" aria-hidden="true"></i>
+                      </a>
+
+                      <a class="card" id="link-parking-surface-eub" href="https://www.eub.pt/" target="_blank" rel="noopener noreferrer">
+                        <div class="icon-wrapper tone-gold"><i class="fa-solid fa-car" aria-hidden="true"></i></div>
+                        <div class="card-body">
+                          <span class="card-text" id="parking-surface-label">Estacionamento à Superfície (EUB)</span>
+                          <span class="card-subtitle" id="parking-surface-sub">Zonas, mapas e informações da EUB Braga</span>
+                        </div>
+                        <i class="fa-solid fa-arrow-up-right-from-square card-ext-icon" aria-hidden="true"></i>
+                      </a>
+                    </div>
+                  </div>
+
+                  <div class="service-subgroup">
+                    <div class="service-subgroup-header">
+                      <h3 class="service-subgroup-title"><i class="fa-solid fa-mobile-screen-button" aria-hidden="true"></i> <span id="parking-apps-group-label">Aplicações de Pagamento</span></h3>
+                      <span class="service-subgroup-hint" id="parking-apps-group-hint">Pague o estacionamento através do telemóvel</span>
+                    </div>
+                    <div class="card-grid">
+                      <a class="card" id="link-parking-app-iparque" href="https://driver.iparque.pt/" target="_blank" rel="noopener noreferrer">
+                        <div class="icon-wrapper tone-sky"><i class="fa-solid fa-mobile-screen-button" aria-hidden="true"></i></div>
+                        <div class="card-body">
+                          <span class="card-text" id="parking-iparque-app-label">iParque (App)</span>
+                          <span class="card-subtitle" id="parking-iparque-app-sub">Pagamento móvel de estacionamento à superfície</span>
+                        </div>
+                        <i class="fa-solid fa-arrow-up-right-from-square card-ext-icon" aria-hidden="true"></i>
+                      </a>
+
+                      <a class="card" id="link-parking-app-viaverde" href="https://www.viaverde.pt/particulares/servicos/estacionamento" target="_blank" rel="noopener noreferrer">
+                        <div class="icon-wrapper tone-emerald"><i class="fa-solid fa-mobile-screen-button" aria-hidden="true"></i></div>
+                        <div class="card-body">
+                          <span class="card-text" id="parking-viaverde-app-label">Via Verde (App)</span>
+                          <span class="card-subtitle" id="parking-viaverde-app-sub">Iniciar, prolongar ou terminar estacionamento</span>
+                        </div>
+                        <i class="fa-solid fa-arrow-up-right-from-square card-ext-icon" aria-hidden="true"></i>
+                      </a>
+
+                      <a class="card" id="link-parking-app-easypark" href="https://www.easypark.com/" target="_blank" rel="noopener noreferrer">
+                        <div class="icon-wrapper tone-amber"><i class="fa-solid fa-mobile-screen-button" aria-hidden="true"></i></div>
+                        <div class="card-body">
+                          <span class="card-text" id="parking-easypark-app-label">EasyPark (App)</span>
+                          <span class="card-subtitle" id="parking-easypark-app-sub">App internacional de pagamento de estacionamento</span>
+                        </div>
+                        <i class="fa-solid fa-arrow-up-right-from-square card-ext-icon" aria-hidden="true"></i>
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
           </div>
         </main>
       </div>
@@ -4066,6 +4889,6 @@
     </div>
   </div>
 
-  <script type="module" src="/public/js/main.js?v=9"></script>
+  <script type="module" src="/public/js/main.js?v=12"></script>
 </body>
 </html>

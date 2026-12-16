@@ -35,7 +35,7 @@ export function getActiveView() {
  * Resolves a URL hash string into one of the application's view identifiers.
  *
  * @param {string} hash - Current window.location.hash value.
- * @returns {'home' | 'arrive' | 'around'} Matched view identifier.
+ * @returns {'home' | 'arrive' | 'around' | 'parking'} Matched view identifier.
  */
 export function resolveViewFromHash(hash) {
   logCall('resolveViewFromHash', { hash });
@@ -45,6 +45,9 @@ export function resolveViewFromHash(hash) {
   }
   if (normalized === APP_CONFIG.routes.around) {
     return 'around';
+  }
+  if (normalized === APP_CONFIG.routes.parking) {
+    return 'parking';
   }
   return 'home';
 }
@@ -75,7 +78,7 @@ function updateTabState(viewId) {
   }
 
   if (tabAround) {
-    const isAround = viewId === 'around';
+    const isAround = viewId === 'around' || viewId === 'parking';
     tabAround.classList.toggle('active', isAround);
     tabAround.setAttribute('aria-selected', String(isAround));
   }
@@ -97,6 +100,7 @@ function renderView(viewId, animate = true) {
   const searchBarWrap = document.getElementById('search-bar-wrap');
   const sectionArrive = document.getElementById('section-arrive');
   const sectionAround = document.getElementById('section-around');
+  const sectionParking = document.getElementById('section-parking');
 
   if (!homeMenu || !sectionToolbar || !sectionArrive || !sectionAround) {
     return;
@@ -104,6 +108,7 @@ function renderView(viewId, animate = true) {
 
   const applySwap = () => {
     const isHome = viewId === 'home';
+    const isParking = viewId === 'parking';
 
     if (mainEl) {
       mainEl.classList.toggle('in-section', !isHome);
@@ -112,10 +117,13 @@ function renderView(viewId, animate = true) {
     homeMenu.style.display = isHome ? 'flex' : 'none';
     sectionToolbar.style.display = isHome ? 'none' : 'flex';
     if (searchBarWrap) {
-      searchBarWrap.style.display = isHome ? 'none' : 'block';
+      searchBarWrap.style.display = isHome || isParking ? 'none' : 'block';
     }
     sectionArrive.style.display = viewId === 'arrive' ? 'block' : 'none';
     sectionAround.style.display = viewId === 'around' ? 'block' : 'none';
+    if (sectionParking) {
+      sectionParking.style.display = isParking ? 'block' : 'none';
+    }
 
     activeView = viewId;
     updateTabState(viewId);
@@ -161,7 +169,7 @@ function renderView(viewId, animate = true) {
  */
 export function showSection(sectionId, pushHistory = true) {
   logCall('showSection', { sectionId, pushHistory });
-  if (sectionId !== 'arrive' && sectionId !== 'around') {
+  if (sectionId !== 'arrive' && sectionId !== 'around' && sectionId !== 'parking') {
     return;
   }
 

@@ -29,6 +29,7 @@ import { sanitizeLogParam } from '../public/js/logger.js';
 import { normalizeSearchText } from '../public/js/search.js';
 import { TRANSLATIONS, TEXT_BINDINGS, HTML_BINDINGS } from '../public/js/translations.js';
 import { isValidFavoriteStopRecord, normalizeFavoriteStopsList } from '../public/js/tubFavorites.js';
+import { computeEasterSunday, getBragaParkingHolidays, isFreeSurfaceParkingDay } from '../public/js/parkingModal.js';
 import {
   isValidTubStopId,
   isValidTubTripId,
@@ -86,6 +87,20 @@ function testDomBindingsExist(html) {
     'offline-banner',
     'home-btn-arrive',
     'home-btn-around',
+    'home-search-input',
+    'home-search-clear',
+    'home-search-results',
+    'quick-btn-tub',
+    'quick-btn-bomjesus',
+    'quick-btn-parking',
+    'quick-btn-airport',
+    'plane-accordion',
+    'link-airport-car',
+    'sanctuaries-accordion',
+    'sanctuaries-live-box',
+    'sanctuaries-live-refresh',
+    'sanctuaries-live-rows',
+    'sanctuaries-live-open-tub',
     'section-toolbar',
     'tab-arrive',
     'tab-around',
@@ -106,6 +121,11 @@ function testDomBindingsExist(html) {
     'privacy-modal',
     'guide-modal',
     'ios-install-modal',
+    'open-parking-car-btn',
+    'parking-accordion',
+    'section-parking',
+    'parking-back-btn',
+    'parking-holiday-banner',
     'tub-live-accordion',
     'tub-live-heading',
     'tub-live-clock',
@@ -206,8 +226,12 @@ function testExternalLinksCleanAndSecure(html) {
     '/public/assets/aistudio/autoestradas_step2-150x150_858d89fc.png',
     'https://www.portugaltolls.com/',
     'https://www.tollcard.pt/',
-    'https://www.tollcard.pt/fapes/app/consultarsaldo.jsf'
+    'https://www.tollcard.pt/fapes/app/consultarsaldo.jsf',
+    'https://www.google.com/maps/search/estacionamento+subterr%C3%A2neo+Braga/',
+    'https://www.eub.pt/',
+    'https://www.easypark.com/'
   ];
+  assert.ok(!html.includes('https://parkingbraga.vercel.app/'), 'External parkingbraga.vercel.app link should be integrated in-app');
   for (const snippet of requiredSnippets) {
     assert.ok(html.includes(snippet), `Expected "${snippet}" in index.html`);
   }
@@ -258,7 +282,7 @@ function testPwaCompliance(html) {
   const swContent = fs.readFileSync(swPath, 'utf8');
   assert.ok(swContent.includes("startsWith('/api/')"), 'sw.js must bypass /api/* from caching');
   assert.ok(swContent.includes('isCodeAsset'), 'sw.js must use network-first for JS/CSS/JSON code assets');
-  assert.ok(html.includes('/public/js/main.js?v=9'), 'index.html should load versioned main.js to bypass stale SW caches');
+  assert.ok(html.includes('/public/js/main.js?v=12'), 'index.html should load versioned main.js to bypass stale SW caches');
 
   const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
   assert.equal(manifest.id, '/');
@@ -421,6 +445,9 @@ function testTubMobilityService() {
 function testUtilities() {
   assert.equal(getLocalizedUrl('link-ana', 'en'), 'https://www.aeroportoporto.pt/en/opo/home');
   assert.equal(getLocalizedUrl('link-park4night', 'fr'), 'https://park4night.com/fr/search?lat=41.5454&lng=-8.4265&z=13');
+  assert.equal(getLocalizedUrl('link-park4night', 'de'), 'https://park4night.com/de/search?lat=41.5454&lng=-8.4265&z=13');
+  assert.equal(getLocalizedUrl('link-park4night', 'it'), 'https://park4night.com/it/search?lat=41.5454&lng=-8.4265&z=13');
+  assert.equal(getLocalizedUrl('link-airport-getbus', 'en'), 'https://www.getbus.eu/en/');
   assert.equal(getLocalizedUrl('unknown-id', 'pt'), null);
 
   assert.equal(normalizeSearchText('  Táxis & Avião — Eléctrico '), 'taxis & aviao — electrico');
@@ -434,6 +461,18 @@ function testUtilities() {
     sanitizeLogParam({ lang: 'pt', inlineData: 'secret-binary' }),
     { lang: 'pt', inlineData: '[inline-data-stripped]' }
   );
+
+  // Integrated Braga car parking holiday & Sunday rules
+  const easter2026 = computeEasterSunday(2026);
+  assert.equal(easter2026.getMonth(), 3); // April (0-indexed)
+  assert.equal(easter2026.getDate(), 5);
+  const holidays2026 = getBragaParkingHolidays(2026);
+  assert.ok(holidays2026.includes('06-24'), 'São João municipal holiday must be included');
+  assert.ok(holidays2026.includes('04-03'), 'Good Friday 2026 must be included');
+  assert.ok(holidays2026.includes('06-04'), 'Corpus Christi 2026 must be included');
+  assert.equal(isFreeSurfaceParkingDay(new Date(2026, 5, 24)), true); // São João (Wed)
+  assert.equal(isFreeSurfaceParkingDay(new Date(2026, 11, 20)), true); // Sunday
+  assert.equal(isFreeSurfaceParkingDay(new Date(2026, 11, 16)), false); // Regular Wednesday
 }
 
 /**
