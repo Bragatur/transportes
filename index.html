@@ -5191,6 +5191,10 @@
             <i class="fa-solid fa-square-parking" aria-hidden="true"></i>
             <span id="map-layer-parking-label">Estacionamento</span>
           </button>
+          <button type="button" class="map-layer-chip is-active" data-layer="paidParking" aria-pressed="true">
+            <i class="fa-solid fa-coins" aria-hidden="true"></i>
+            <span id="map-layer-paid-parking-label">Zona Paga</span>
+          </button>
           <button type="button" class="map-layer-chip is-active" data-layer="pedestrian" aria-pressed="true">
             <i class="fa-solid fa-person-walking" aria-hidden="true"></i>
             <span id="map-layer-pedestrian-label">Zona Pedonal</span>
@@ -5250,6 +5254,7 @@
           <span id="map-sheet-category" class="map-sheet-category"></span>
           <h3 id="map-sheet-title" class="map-sheet-title"></h3>
           <p id="map-sheet-sub" class="map-sheet-sub"></p>
+          <span id="map-sheet-badge" class="map-sheet-badge" style="display: none;"></span>
         </div>
         <button type="button" id="map-sheet-close" class="nearby-me-close" aria-label="Fechar">
           <i class="fa-solid fa-xmark" aria-hidden="true"></i>
@@ -5260,6 +5265,10 @@
           <i class="fa-solid fa-bus-simple" aria-hidden="true"></i>
           <span id="map-sheet-live-label">Ver horários TUB live</span>
         </button>
+        <a id="map-sheet-info-link" class="map-sheet-btn map-sheet-btn--blue" href="https://eub.pt/" target="_blank" rel="noopener noreferrer" style="display: none;">
+          <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+          <span id="map-sheet-info-label">Site EUB</span>
+        </a>
         <a id="map-sheet-walk-link" class="map-sheet-btn" href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer">
           <i class="fa-solid fa-person-walking" aria-hidden="true"></i>
           <span id="map-sheet-walk-label">Ir a pé</span>

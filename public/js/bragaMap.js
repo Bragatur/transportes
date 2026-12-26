@@ -22,6 +22,7 @@ import { APP_CONFIG } from './config.js';
 import { logCall } from './logger.js';
 import { TRANSLATIONS } from './translations.js';
 import { shareTransitInfo } from './share.js';
+import { isFreeSurfaceParkingDay } from './parkingModal.js';
 
 const BRAGA_CENTER = [41.5512, -8.4229];
 
@@ -63,11 +64,84 @@ const PEDESTRIAN_ZONE_COORDS = [
   [41.5503, -8.4301]
 ];
 
+/**
+ * Approximate corridor polygons for Braga's EUB paid surface parking zones
+ * ("Zona de Estacionamento de Duração Limitada" — https://eub.pt/).
+ * Grouped around the official EUB street listings outside the pedestrian core.
+ */
+const PAID_PARKING_ZONES = [
+  {
+    nameKey: 'mapPaidZoneCentralName',
+    streetsKey: 'mapPaidZoneCentralStreets',
+    center: [41.5522, -8.4212],
+    coords: [
+      [41.5538, -8.4241],
+      [41.5534, -8.4192],
+      [41.5512, -8.4188],
+      [41.5507, -8.4222],
+      [41.5520, -8.4226],
+      [41.5527, -8.4241]
+    ]
+  },
+  {
+    nameKey: 'mapPaidZoneHortasName',
+    streetsKey: 'mapPaidZoneHortasStreets',
+    center: [41.5485, -8.4316],
+    coords: [
+      [41.5507, -8.4302],
+      [41.5501, -8.4335],
+      [41.5473, -8.4334],
+      [41.5469, -8.4293],
+      [41.5486, -8.4287]
+    ]
+  },
+  {
+    nameKey: 'mapPaidZoneRaioName',
+    streetsKey: 'mapPaidZoneRaioStreets',
+    center: [41.5482, -8.4202],
+    coords: [
+      [41.5505, -8.4228],
+      [41.5505, -8.4178],
+      [41.5458, -8.4175],
+      [41.5456, -8.4224],
+      [41.5488, -8.4232]
+    ]
+  },
+  {
+    nameKey: 'mapPaidZoneJoaoName',
+    streetsKey: 'mapPaidZoneJoaoStreets',
+    center: [41.5474, -8.4135],
+    coords: [
+      [41.5514, -8.4169],
+      [41.5508, -8.4106],
+      [41.5446, -8.4112],
+      [41.5448, -8.4169]
+    ]
+  },
+  {
+    nameKey: 'mapPaidZoneComercioName',
+    streetsKey: 'mapPaidZoneComercioStreets',
+    center: [41.5542, -8.4267],
+    coords: [
+      [41.5553, -8.4292],
+      [41.5554, -8.4244],
+      [41.5528, -8.4243],
+      [41.5525, -8.4296]
+    ]
+  }
+];
+
+const EUB_OFFICE = {
+  lat: 41.55265,
+  lon: -8.42825,
+  url: 'https://eub.pt/'
+};
+
 let mapInstance = null;
 let currentBasemapLayer = null;
 let activeStyleKey = APP_CONFIG.map?.defaultStyle || 'dark';
-let layers = { tub: null, spots: null, parking: null, pedestrian: null, route: null, user: null };
-let activeLayers = { tub: true, spots: true, parking: true, pedestrian: true };
+let layers = { tub: null, spots: null, parking: null, paidParking: null, pedestrian: null, route: null, user: null };
+let activeLayers = { tub: true, spots: true, parking: true, paidParking: true, pedestrian: true };
 let selectedPin = null;
 let onSelectTubStopCb = null;
 let onNavigateToMapCb = null;
@@ -187,12 +261,15 @@ function closeMapSheet() {
   selectedPin = null;
 }
 
-function openMapSheet({ title, subtitle, category, lat, lon, tubStopId }) {
+function openMapSheet({ title, subtitle, category, lat, lon, tubStopId, badgeText, badgeTone, infoUrl, infoLabel }) {
   const sheet = document.getElementById('map-bottom-sheet');
   const titleEl = document.getElementById('map-sheet-title');
   const subEl = document.getElementById('map-sheet-sub');
   const catEl = document.getElementById('map-sheet-category');
+  const badgeEl = document.getElementById('map-sheet-badge');
   const liveBtn = document.getElementById('map-sheet-live-btn');
+  const infoLink = document.getElementById('map-sheet-info-link');
+  const infoLabelEl = document.getElementById('map-sheet-info-label');
   const walkLink = document.getElementById('map-sheet-walk-link');
   const liveLabel = document.getElementById('map-sheet-live-label');
   const walkLabel = document.getElementById('map-sheet-walk-label');
@@ -207,8 +284,28 @@ function openMapSheet({ title, subtitle, category, lat, lon, tubStopId }) {
   if (liveLabel) liveLabel.textContent = dict.mapOpenTubLive;
   if (walkLabel) walkLabel.textContent = dict.mapWalkHere;
 
+  if (badgeEl) {
+    if (badgeText) {
+      badgeEl.textContent = badgeText;
+      badgeEl.className = `map-sheet-badge ${badgeTone === 'free' ? 'map-sheet-badge--free' : 'map-sheet-badge--paid'}`;
+      badgeEl.style.display = 'inline-flex';
+    } else {
+      badgeEl.style.display = 'none';
+      badgeEl.textContent = '';
+    }
+  }
+
   if (liveBtn) {
     liveBtn.style.display = tubStopId ? 'inline-flex' : 'none';
+  }
+  if (infoLink) {
+    if (infoUrl) {
+      infoLink.href = infoUrl;
+      if (infoLabelEl) infoLabelEl.textContent = infoLabel || dict.mapPaidZoneLinkLabel || 'Info';
+      infoLink.style.display = 'inline-flex';
+    } else {
+      infoLink.style.display = 'none';
+    }
   }
   if (walkLink) {
     walkLink.href = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${lat},${lon}`)}&travelmode=walking`;
@@ -225,7 +322,59 @@ function populateLayers() {
   if (layers.tub) layers.tub.clearLayers();
   if (layers.spots) layers.spots.clearLayers();
   if (layers.parking) layers.parking.clearLayers();
+  if (layers.paidParking) layers.paidParking.clearLayers();
   if (layers.pedestrian) layers.pedestrian.clearLayers();
+
+  PAID_PARKING_ZONES.forEach((zone) => {
+    L.polygon(zone.coords, {
+      color: '#3b82f6',
+      weight: 2,
+      fillColor: '#3b82f6',
+      fillOpacity: 0.2
+    })
+      .bindTooltip(dict.mapPaidZoneTooltip, { sticky: true })
+      .on('click', (event) => {
+        L.DomEvent.stopPropagation(event);
+        const freeToday = isFreeSurfaceParkingDay(new Date());
+        const subtitle = [
+          dict[zone.streetsKey] || '',
+          dict.mapPaidZoneTariff || '',
+          dict.mapPaidZoneNote || ''
+        ].filter(Boolean).join('\n');
+        openMapSheet({
+          title: dict[zone.nameKey] || 'EUB',
+          subtitle,
+          category: dict.mapPaidZoneCategory,
+          lat: zone.center[0],
+          lon: zone.center[1],
+          badgeText: freeToday ? dict.mapPaidZoneFreeToday : dict.mapPaidZonePaidToday,
+          badgeTone: freeToday ? 'free' : 'paid',
+          infoUrl: EUB_OFFICE.url,
+          infoLabel: dict.mapPaidZoneLinkLabel
+        });
+        mapInstance.panTo(zone.center, { animate: true });
+      })
+      .addTo(layers.paidParking);
+  });
+
+  const eubIcon = createPinIcon('#2563eb', 'fa-solid fa-coins');
+  L.marker([EUB_OFFICE.lat, EUB_OFFICE.lon], { icon: eubIcon })
+    .on('click', () => {
+      const freeToday = isFreeSurfaceParkingDay(new Date());
+      openMapSheet({
+        title: dict.mapEubOfficeName,
+        subtitle: dict.mapEubOfficeSub,
+        category: dict.mapPaidZoneCategory,
+        lat: EUB_OFFICE.lat,
+        lon: EUB_OFFICE.lon,
+        badgeText: freeToday ? dict.mapPaidZoneFreeToday : dict.mapPaidZonePaidToday,
+        badgeTone: freeToday ? 'free' : 'paid',
+        infoUrl: EUB_OFFICE.url,
+        infoLabel: dict.mapPaidZoneLinkLabel
+      });
+      mapInstance.panTo([EUB_OFFICE.lat, EUB_OFFICE.lon], { animate: true });
+    })
+    .addTo(layers.paidParking);
 
   const tubIcon = createPinIcon('#38bdf8', 'fa-solid fa-bus-simple');
   MAP_POINTS.tub.forEach((pt) => {
@@ -289,7 +438,7 @@ function populateLayers() {
 
 function syncLayerVisibility() {
   if (!mapInstance) return;
-  ['tub', 'spots', 'parking', 'pedestrian'].forEach((key) => {
+  ['paidParking', 'pedestrian', 'tub', 'spots', 'parking'].forEach((key) => {
     const layer = layers[key];
     if (!layer) return;
     if (activeLayers[key]) {
@@ -342,6 +491,7 @@ export function ensureBragaMap() {
     if (styleToggle) styleToggle.setAttribute('aria-expanded', 'false');
   });
 
+  layers.paidParking = L.layerGroup();
   layers.pedestrian = L.layerGroup();
   layers.tub = L.layerGroup();
   layers.spots = L.layerGroup();

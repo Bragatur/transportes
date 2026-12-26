@@ -342,6 +342,12 @@ body.is-map-view .glass-card {
   color: #111318;
 }
 
+.map-floating-layers .map-layer-chip[data-layer="paidParking"].is-active {
+  background: rgba(37, 99, 235, 0.92);
+  border-color: #60a5fa;
+  color: #f8fafc;
+}
+
 .map-fullscreen-canvas {
   width: 100% !important;
   height: 100% !important;
@@ -549,7 +555,32 @@ body.is-map-view .glass-card {
 .map-sheet-sub {
   font-size: 0.8rem;
   color: #cbd5e1;
-  margin-top: 2px;
+  margin-top: 3px;
+  line-height: 1.42;
+  white-space: pre-line;
+}
+
+.map-sheet-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 7px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.map-sheet-badge--free {
+  background: rgba(16, 185, 129, 0.18);
+  border: 1px solid rgba(16, 185, 129, 0.5);
+  color: #a7f3d0;
+}
+
+.map-sheet-badge--paid {
+  background: rgba(59, 130, 246, 0.2);
+  border: 1px solid rgba(96, 165, 250, 0.55);
+  color: #bfdbfe;
 }
 
 .map-sheet-actions {
@@ -578,6 +609,12 @@ body.is-map-view .glass-card {
   background: #d4a64f;
   border-color: #e2b866;
   color: #111318;
+}
+
+.map-sheet-btn--blue {
+  background: rgba(37, 99, 235, 0.9);
+  border-color: #60a5fa;
+  color: #f8fafc;
 }
 
 /* Sanctuaries last-bus indicator & map button */
