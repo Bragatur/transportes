@@ -31,6 +31,9 @@
   <!-- Tourist Mobility Enhancements Stylesheet -->
   <link rel="stylesheet" href="/public/css/enhancements.css" />
 
+  <!-- Native App Shell (Bottom Nav, Full-Screen Dark Map, Live Home Dashboard) -->
+  <link rel="stylesheet" href="/public/css/app-shell.css" />
+
   <style>
     :root {
       /* Paleta institucional inspirada no granito escuro e na luz dourada de Braga */
@@ -3511,6 +3514,38 @@
 
             <!-- MENU INICIAL -->
             <div id="home-menu" class="home-menu-wrap">
+              <!-- Live Dashboard: Estacionamento gratuito hoje + Próximo TUB da favorita/centro -->
+              <div id="home-live-dashboard" class="home-live-dashboard">
+                <button type="button" id="home-free-parking-pill" class="home-free-parking-pill">
+                  <span class="home-free-parking-pill-left">
+                    <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+                    <span id="home-free-parking-label">Hoje o estacionamento à superfície é gratuito!</span>
+                  </span>
+                  <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+                </button>
+
+                <div id="home-live-tub-card" class="home-live-tub-card">
+                  <button type="button" id="home-live-tub-open" class="home-live-tub-main">
+                    <span id="home-live-line-badge" class="home-live-badge" style="display: none;">--</span>
+                    <span class="home-live-info">
+                      <span class="home-live-top">
+                        <span id="home-live-tag">Agora em Braga</span>
+                        <span>·</span>
+                        <span id="home-live-stop-name" class="home-live-stop">Central I (Av. Central)</span>
+                      </span>
+                      <span id="home-live-dest" class="home-live-dest">Próximo autocarro TUB em tempo real</span>
+                    </span>
+                    <span class="home-live-timing">
+                      <span id="home-live-eta" class="home-live-eta"></span>
+                      <span id="home-live-clock" class="home-live-clock"></span>
+                    </span>
+                  </button>
+                  <button type="button" id="home-live-tub-share" class="home-live-share-btn" aria-label="Partilhar horário" title="Partilhar horário">
+                    <i class="fa-solid fa-share-nodes" aria-hidden="true"></i>
+                  </button>
+                </div>
+              </div>
+
               <!-- Pesquisa global instantânea (Viajar para Braga + Na Cidade + Estacionamento) -->
               <div class="home-search-wrap">
                 <div class="search-input-box">
@@ -4426,7 +4461,7 @@
                   </div>
                 </details>
 
-                <!-- Mapa Interativo de Braga (Leaflet + OpenStreetMap) -->
+                <!-- Atalho para o Mapa Interativo em ecrã inteiro (#mapa) -->
                 <details class="service-accordion" id="braga-map-accordion" data-search-keywords="mapa map carte karte braga paragens tub parques estacionamento zona pedonal centro">
                   <summary class="section-title">
                     <span class="summary-left-wrap">
@@ -4438,36 +4473,10 @@
                       <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
                       <span id="tip-braga-map">Explore paragens TUB (clique para ver horários live), parques de estacionamento, pontos-chave e a zona pedonal do Centro Histórico.</span>
                     </p>
-                    <div class="braga-map-toolbar">
-                      <div class="braga-map-layers">
-                        <button type="button" class="map-layer-chip is-active" data-layer="tub" aria-pressed="true">
-                          <i class="fa-solid fa-bus-simple" aria-hidden="true"></i>
-                          <span id="map-layer-tub-label">Paragens TUB</span>
-                        </button>
-                        <button type="button" class="map-layer-chip is-active" data-layer="spots" aria-pressed="true">
-                          <i class="fa-solid fa-landmark" aria-hidden="true"></i>
-                          <span id="map-layer-spots-label">Pontos-Chave</span>
-                        </button>
-                        <button type="button" class="map-layer-chip is-active" data-layer="parking" aria-pressed="true">
-                          <i class="fa-solid fa-square-parking" aria-hidden="true"></i>
-                          <span id="map-layer-parking-label">Estacionamento</span>
-                        </button>
-                        <button type="button" class="map-layer-chip is-active" data-layer="pedestrian" aria-pressed="true">
-                          <i class="fa-solid fa-person-walking" aria-hidden="true"></i>
-                          <span id="map-layer-pedestrian-label">Zona Pedonal</span>
-                        </button>
-                      </div>
-                      <button type="button" id="braga-map-locate-btn" class="braga-map-locate-btn">
-                        <i class="fa-solid fa-location-crosshairs" aria-hidden="true"></i>
-                        <span id="braga-map-locate-label">Onde estou</span>
-                      </button>
-                    </div>
-                    <div id="braga-map-status" class="braga-map-status" aria-live="polite"></div>
-                    <div id="braga-map-fallback" class="braga-map-fallback">
-                      <i class="fa-solid fa-wifi" aria-hidden="true"></i>
-                      <span id="braga-map-fallback-text">Mapa interativo requer ligação à internet. Use o Guia Rápido offline ou os contactos locais.</span>
-                    </div>
-                    <div id="braga-interactive-map" class="braga-interactive-map" aria-label="Mapa interativo de Braga"></div>
+                    <button type="button" id="open-fullscreen-map-btn" class="tub-plan-submit-btn">
+                      <i class="fa-solid fa-expand" aria-hidden="true"></i>
+                      <span id="open-fullscreen-map-label">Abrir Mapa em Ecrã Inteiro</span>
+                    </button>
                   </div>
                 </details>
 
@@ -5182,6 +5191,99 @@
 
     </div>
   </div>
+
+  <!-- VISTA EM ECRÃ INTEIRO: Mapa Escuro Interativo de Braga (#mapa) -->
+  <section id="section-map" class="map-view-section" aria-label="Mapa interativo de Braga">
+    <div class="map-floating-top">
+      <div class="map-floating-row">
+        <button type="button" id="map-view-back-btn" class="map-floating-back" aria-label="Voltar ao Início">
+          <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+        </button>
+        <div class="map-floating-layers">
+          <button type="button" class="map-layer-chip is-active" data-layer="tub" aria-pressed="true">
+            <i class="fa-solid fa-bus-simple" aria-hidden="true"></i>
+            <span id="map-layer-tub-label">Paragens TUB</span>
+          </button>
+          <button type="button" class="map-layer-chip is-active" data-layer="spots" aria-pressed="true">
+            <i class="fa-solid fa-landmark" aria-hidden="true"></i>
+            <span id="map-layer-spots-label">Pontos-Chave</span>
+          </button>
+          <button type="button" class="map-layer-chip is-active" data-layer="parking" aria-pressed="true">
+            <i class="fa-solid fa-square-parking" aria-hidden="true"></i>
+            <span id="map-layer-parking-label">Estacionamento</span>
+          </button>
+          <button type="button" class="map-layer-chip is-active" data-layer="pedestrian" aria-pressed="true">
+            <i class="fa-solid fa-person-walking" aria-hidden="true"></i>
+            <span id="map-layer-pedestrian-label">Zona Pedonal</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="braga-map-fallback" class="braga-map-fallback" style="margin: 84px 16px;">
+      <i class="fa-solid fa-wifi" aria-hidden="true"></i>
+      <span id="braga-map-fallback-text">Mapa interativo requer ligação à internet. Use o Guia Rápido offline ou os contactos locais.</span>
+    </div>
+    <div id="braga-interactive-map" class="braga-interactive-map map-fullscreen-canvas" aria-label="Mapa interativo de Braga"></div>
+
+    <div id="braga-map-status" class="map-floating-status" aria-live="polite"></div>
+    <button type="button" id="braga-map-locate-btn" class="map-fab-locate">
+      <i class="fa-solid fa-location-crosshairs" aria-hidden="true"></i>
+      <span id="braga-map-locate-label">Onde estou</span>
+    </button>
+
+    <!-- Slide-up Bottom Sheet for tapped markers -->
+    <div id="map-bottom-sheet" class="map-bottom-sheet" role="dialog" aria-modal="false" aria-labelledby="map-sheet-title">
+      <div class="map-sheet-handle" aria-hidden="true"></div>
+      <div class="map-sheet-header">
+        <div>
+          <span id="map-sheet-category" class="map-sheet-category"></span>
+          <h3 id="map-sheet-title" class="map-sheet-title"></h3>
+          <p id="map-sheet-sub" class="map-sheet-sub"></p>
+        </div>
+        <button type="button" id="map-sheet-close" class="nearby-me-close" aria-label="Fechar">
+          <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        </button>
+      </div>
+      <div class="map-sheet-actions">
+        <button type="button" id="map-sheet-live-btn" class="map-sheet-btn map-sheet-btn--gold">
+          <i class="fa-solid fa-bus-simple" aria-hidden="true"></i>
+          <span id="map-sheet-live-label">Ver horários TUB live</span>
+        </button>
+        <a id="map-sheet-walk-link" class="map-sheet-btn" href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer">
+          <i class="fa-solid fa-person-walking" aria-hidden="true"></i>
+          <span id="map-sheet-walk-label">Ir a pé</span>
+        </a>
+        <button type="button" id="map-sheet-share-btn" class="map-sheet-btn" aria-label="Partilhar local">
+          <i class="fa-solid fa-share-nodes" aria-hidden="true"></i>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Barra de Navegação Inferior Fixa (App Shell) -->
+  <nav id="app-bottom-nav" class="app-bottom-nav" aria-label="Navegação principal">
+    <button type="button" class="app-nav-btn is-active" data-nav-view="home" aria-current="page">
+      <i class="fa-solid fa-house" aria-hidden="true"></i>
+      <span id="nav-label-home">Início</span>
+    </button>
+    <button type="button" class="app-nav-btn" data-nav-view="around">
+      <i class="fa-solid fa-bus-simple" aria-hidden="true"></i>
+      <span id="nav-label-around">Cidade</span>
+    </button>
+    <button type="button" class="app-nav-btn" data-nav-view="map">
+      <i class="fa-solid fa-map-location-dot" aria-hidden="true"></i>
+      <span id="nav-label-map">Mapa</span>
+    </button>
+    <button type="button" class="app-nav-btn" data-nav-view="arrive">
+      <i class="fa-solid fa-train" aria-hidden="true"></i>
+      <span id="nav-label-arrive">Chegar</span>
+    </button>
+    <button type="button" class="app-nav-btn" data-nav-view="parking">
+      <i class="fa-solid fa-square-parking" aria-hidden="true"></i>
+      <span id="nav-label-parking">Parques</span>
+    </button>
+  </nav>
 
   <!-- Modal de Privacidade -->
   <div id="privacy-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-hidden="true">

@@ -26,6 +26,7 @@ import { initTrainsAndArrival, loadCpTrainsLive } from './trainsLive.js';
 import { initBragaMap, ensureBragaMap, showRouteOnBragaMap } from './bragaMap.js';
 import { initNearbyMe } from './nearbyMe.js';
 import { initMobilityAlerts } from './mobilityAlerts.js';
+import { initHomeDashboard, refreshHomeDashboard } from './homeDashboard.js';
 import { initHomeSearch, clearHomeSearch } from './homeSearch.js';
 import { initPwa } from './pwa.js';
 import { initLoader } from './loader.js';
@@ -74,7 +75,6 @@ export function bootstrapApp() {
       if (accordionId === 'tub-live-accordion') activateTubLive();
       if (accordionId === 'sanctuaries-accordion') loadSanctuariesLive(false);
       if (accordionId === 'trains-accordion') loadCpTrainsLive(false);
-      if (accordionId === 'braga-map-accordion') ensureBragaMap();
       return;
     }
     showSection(sectionId, true);
@@ -102,6 +102,9 @@ export function bootstrapApp() {
   initSanctuariesLive({
     onOpenTubLive: () => {
       navigateAndOpenAccordion('around', 'tub-live-accordion');
+    },
+    onShowMap: (itinerary) => {
+      showRouteOnBragaMap(itinerary);
     }
   });
 
@@ -114,10 +117,24 @@ export function bootstrapApp() {
   initBragaMap({
     onSelectTubStop: (stopId, stopName) => {
       openTubLiveInCity({ stopId, stopName, tab: 'stops' });
+    },
+    onNavigateToMap: () => {
+      showSection('map', true);
     }
   });
 
   initNearbyMe({
+    onOpenTubStop: (stopId, stopName) => {
+      clearHomeSearch(false);
+      openTubLiveInCity({ stopId, stopName, tab: 'stops' });
+    },
+    onOpenParking: () => {
+      clearHomeSearch(false);
+      showSection('parking', true);
+    }
+  });
+
+  initHomeDashboard({
     onOpenTubStop: (stopId, stopName) => {
       clearHomeSearch(false);
       openTubLiveInCity({ stopId, stopName, tab: 'stops' });
@@ -176,7 +193,14 @@ export function bootstrapApp() {
   if (quickMapBtn) {
     quickMapBtn.addEventListener('click', () => {
       clearHomeSearch(false);
-      navigateAndOpenAccordion('around', 'braga-map-accordion');
+      showSection('map', true);
+    });
+  }
+
+  const openFullscreenMapBtn = document.getElementById('open-fullscreen-map-btn');
+  if (openFullscreenMapBtn) {
+    openFullscreenMapBtn.addEventListener('click', () => {
+      showSection('map', true);
     });
   }
 
@@ -186,9 +210,14 @@ export function bootstrapApp() {
         pendingAccordionToOpen = null;
         clearServiceSearch(false);
         deactivateTubLive();
+        refreshHomeDashboard();
       } else if (viewId === 'parking') {
         pendingAccordionToOpen = null;
         deactivateTubLive();
+      } else if (viewId === 'map') {
+        pendingAccordionToOpen = null;
+        deactivateTubLive();
+        ensureBragaMap();
       } else {
         applyServiceSearch();
         const targetAccId = pendingAccordionToOpen;
@@ -204,9 +233,6 @@ export function bootstrapApp() {
           }
           if (targetAccId === 'trains-accordion') {
             loadCpTrainsLive(false);
-          }
-          if (targetAccId === 'braga-map-accordion') {
-            ensureBragaMap();
           }
         }
 

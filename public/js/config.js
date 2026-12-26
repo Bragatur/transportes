@@ -77,7 +77,8 @@ export const APP_CONFIG = {
     home: '',
     arrive: '#viajar',
     around: '#cidade',
-    parking: '#estacionamento'
+    parking: '#estacionamento',
+    map: '#mapa'
   },
 
   /** Transition duration (ms) used when switching between Home and Section views */

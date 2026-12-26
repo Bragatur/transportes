@@ -70,6 +70,46 @@ function collectSectionEntries(sectionKey) {
     const accordionId = accordion.id || null;
     const cards = accordion.querySelectorAll('.card');
 
+    const lastMileCards = accordion.querySelectorAll('.lastmile-card');
+    if (cards.length === 0 && lastMileCards.length > 0) {
+      lastMileCards.forEach((lm) => {
+        const title = (lm.querySelector('.lastmile-card-head')?.textContent || '').trim();
+        const subtitle = (lm.querySelector('.lastmile-card-meta')?.textContent || '').trim();
+        if (!title) return;
+        entries.push({
+          title,
+          subtitle,
+          category,
+          searchable: normalizeSearchText(`${category} ${title} ${subtitle} ${accordion.dataset.searchKeywords || ''}`),
+          href: null,
+          targetView: null,
+          sectionKey,
+          accordionId
+        });
+      });
+      return;
+    }
+
+    const accCards = accordion.querySelectorAll('.acc-info-card');
+    if (cards.length === 0 && accCards.length > 0) {
+      accCards.forEach((ac) => {
+        const title = (ac.querySelector('h4')?.textContent || '').trim();
+        const subtitle = (ac.querySelector('p')?.textContent || '').trim();
+        if (!title) return;
+        entries.push({
+          title,
+          subtitle,
+          category,
+          searchable: normalizeSearchText(`${category} ${title} ${subtitle} ${accordion.dataset.searchKeywords || ''}`),
+          href: null,
+          targetView: null,
+          sectionKey,
+          accordionId
+        });
+      });
+      return;
+    }
+
     if (cards.length === 0 && accordion.dataset.searchKeywords) {
       entries.push({
         title: category,

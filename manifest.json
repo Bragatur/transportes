@@ -29,5 +29,35 @@
       "type": "image/png",
       "purpose": "maskable"
     }
+  ],
+  "shortcuts": [
+    {
+      "name": "Horários TUB",
+      "short_name": "TUB Live",
+      "description": "Próximos autocarros TUB em tempo real",
+      "url": "/#cidade",
+      "icons": [{ "src": "/public/pwa-192x192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Mapa de Braga",
+      "short_name": "Mapa",
+      "description": "Mapa escuro com paragens TUB, parques e centro",
+      "url": "/#mapa",
+      "icons": [{ "src": "/public/pwa-192x192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Estacionamento",
+      "short_name": "Parques",
+      "description": "Horários, tarifas e estacionamento gratuito",
+      "url": "/#estacionamento",
+      "icons": [{ "src": "/public/pwa-192x192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Viajar para Braga",
+      "short_name": "Chegar",
+      "description": "Comboios CP, Aeroporto OPO e portagens",
+      "url": "/#viajar",
+      "icons": [{ "src": "/public/pwa-192x192.png", "sizes": "192x192" }]
+    }
   ]
 }

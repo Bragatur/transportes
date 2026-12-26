@@ -49,6 +49,9 @@ export function resolveViewFromHash(hash) {
   if (normalized === APP_CONFIG.routes.parking) {
     return 'parking';
   }
+  if (normalized === APP_CONFIG.routes.map) {
+    return 'map';
+  }
   return 'home';
 }
 
@@ -62,9 +65,9 @@ function prefersReducedMotion() {
 }
 
 /**
- * Synchronizes active/selected state on the segmented section tabs.
+ * Synchronizes active/selected state on the segmented section tabs and bottom app nav.
  *
- * @param {'home' | 'arrive' | 'around'} viewId - Current active view.
+ * @param {'home' | 'arrive' | 'around' | 'parking' | 'map'} viewId - Current active view.
  * @returns {void}
  */
 function updateTabState(viewId) {
@@ -78,16 +81,25 @@ function updateTabState(viewId) {
   }
 
   if (tabAround) {
-    const isAround = viewId === 'around' || viewId === 'parking';
+    const isAround = viewId === 'around' || viewId === 'parking' || viewId === 'map';
     tabAround.classList.toggle('active', isAround);
     tabAround.setAttribute('aria-selected', String(isAround));
   }
+
+  const bottomNavBtns = document.querySelectorAll('.app-nav-btn[data-nav-view]');
+  bottomNavBtns.forEach((btn) => {
+    const isMatch = btn.dataset.navView === viewId;
+    btn.classList.toggle('is-active', isMatch);
+    btn.setAttribute('aria-current', isMatch ? 'page' : 'false');
+  });
+
+  document.body.classList.toggle('is-map-view', viewId === 'map');
 }
 
 /**
  * Applies DOM visibility for the target view with an optional smooth fade transition.
  *
- * @param {'home' | 'arrive' | 'around'} viewId - Target view to display.
+ * @param {'home' | 'arrive' | 'around' | 'parking' | 'map'} viewId - Target view to display.
  * @param {boolean} [animate=true] - Whether to animate the view switch.
  * @returns {void}
  */
@@ -101,6 +113,7 @@ function renderView(viewId, animate = true) {
   const sectionArrive = document.getElementById('section-arrive');
   const sectionAround = document.getElementById('section-around');
   const sectionParking = document.getElementById('section-parking');
+  const sectionMap = document.getElementById('section-map');
 
   if (!homeMenu || !sectionToolbar || !sectionArrive || !sectionAround) {
     return;
@@ -109,20 +122,24 @@ function renderView(viewId, animate = true) {
   const applySwap = () => {
     const isHome = viewId === 'home';
     const isParking = viewId === 'parking';
+    const isMap = viewId === 'map';
 
     if (mainEl) {
       mainEl.classList.toggle('in-section', !isHome);
     }
 
     homeMenu.style.display = isHome ? 'flex' : 'none';
-    sectionToolbar.style.display = isHome ? 'none' : 'flex';
+    sectionToolbar.style.display = isHome || isMap ? 'none' : 'flex';
     if (searchBarWrap) {
-      searchBarWrap.style.display = isHome || isParking ? 'none' : 'block';
+      searchBarWrap.style.display = isHome || isParking || isMap ? 'none' : 'block';
     }
     sectionArrive.style.display = viewId === 'arrive' ? 'block' : 'none';
     sectionAround.style.display = viewId === 'around' ? 'block' : 'none';
     if (sectionParking) {
       sectionParking.style.display = isParking ? 'block' : 'none';
+    }
+    if (sectionMap) {
+      sectionMap.style.display = isMap ? 'flex' : 'none';
     }
 
     activeView = viewId;
@@ -163,13 +180,18 @@ function renderView(viewId, animate = true) {
 /**
  * Navigates to one of the main sections and updates the browser history hash.
  *
- * @param {'arrive' | 'around'} sectionId - Target section identifier.
+ * @param {'arrive' | 'around' | 'parking' | 'map'} sectionId - Target section identifier.
  * @param {boolean} [pushHistory=true] - Whether to push a new history state.
  * @returns {void}
  */
 export function showSection(sectionId, pushHistory = true) {
   logCall('showSection', { sectionId, pushHistory });
-  if (sectionId !== 'arrive' && sectionId !== 'around' && sectionId !== 'parking') {
+  if (
+    sectionId !== 'arrive' &&
+    sectionId !== 'around' &&
+    sectionId !== 'parking' &&
+    sectionId !== 'map'
+  ) {
     return;
   }
 
@@ -199,10 +221,10 @@ export function showHome(pushHistory = true) {
 }
 
 /**
- * Wires up home buttons, segmented tabs, clickable brand mark, and browser popstate events.
+ * Wires up home buttons, segmented tabs, bottom app nav, clickable brand mark, and browser popstate events.
  *
  * @param {object} [options={}] - Optional lifecycle callbacks.
- * @param {(viewId: 'home' | 'arrive' | 'around') => void} [options.onViewChanged] - Invoked after view swap.
+ * @param {(viewId: string) => void} [options.onViewChanged] - Invoked after view swap.
  * @returns {void}
  */
 export function initNavigation({ onViewChanged } = {}) {
@@ -215,6 +237,7 @@ export function initNavigation({ onViewChanged } = {}) {
   const tabAround = document.getElementById('tab-around');
   const backBtn = document.getElementById('btn-back');
   const brandHomeBtn = document.getElementById('brand-home-btn');
+  const mapBackBtn = document.getElementById('map-view-back-btn');
 
   if (arriveBtn) {
     arriveBtn.addEventListener('click', () => showSection('arrive', true));
@@ -231,6 +254,9 @@ export function initNavigation({ onViewChanged } = {}) {
   if (backBtn) {
     backBtn.addEventListener('click', () => showHome(true));
   }
+  if (mapBackBtn) {
+    mapBackBtn.addEventListener('click', () => showHome(true));
+  }
   if (brandHomeBtn) {
     brandHomeBtn.addEventListener('click', () => {
       if (activeView !== 'home') {
@@ -238,6 +264,18 @@ export function initNavigation({ onViewChanged } = {}) {
       }
     });
   }
+
+  const bottomNavBtns = document.querySelectorAll('.app-nav-btn[data-nav-view]');
+  bottomNavBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.navView;
+      if (target === 'home') {
+        showHome(true);
+      } else if (target) {
+        showSection(target, true);
+      }
+    });
+  });
 
   window.addEventListener('popstate', () => {
     const targetView = resolveViewFromHash(window.location.hash);

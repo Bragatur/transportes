@@ -53,6 +53,7 @@ let activeDirection = 'outbound';
 let activeController = null;
 const cacheByDir = new Map();
 let openTubLiveCallback = null;
+let showMapCallback = null;
 
 function getDict() {
   const lang = (document.documentElement.lang || APP_CONFIG.defaultLang).slice(0, 2);
@@ -119,7 +120,7 @@ function renderRows(rows) {
 
   const dict = getDict();
 
-  rows.forEach(({ destKey, fallbackLine, tone, boardingStop, departures }) => {
+  rows.forEach(({ destKey, fallbackLine, tone, boardingStop, departures, sampleItinerary }) => {
     const row = document.createElement('div');
     row.className = 'sanctuaries-live-row';
 
@@ -151,6 +152,32 @@ function renderRows(rows) {
       stopHint.className = 'sanctuaries-live-stop-hint';
       stopHint.textContent = boardingStop;
       destWrap.appendChild(stopHint);
+    }
+
+    // Highlight last remaining departure of the day on return trips
+    if (activeDirection === 'return' && validDepartures.length === 1 && validDepartures[0].departureTime) {
+      const lastBadge = document.createElement('span');
+      lastBadge.className = 'sanctuaries-last-badge';
+      lastBadge.textContent = `${dict.sanctuariesLastBusLabel || 'Último hoje'}: ${validDepartures[0].departureTime}`;
+      destWrap.appendChild(lastBadge);
+    }
+
+    // Allow jumping straight to the dark full-screen map with the outbound route drawn
+    if (activeDirection === 'outbound' && sampleItinerary && typeof showMapCallback === 'function') {
+      const mapBtn = document.createElement('button');
+      mapBtn.type = 'button';
+      mapBtn.className = 'sanctuaries-map-btn';
+      const ic = document.createElement('i');
+      ic.className = 'fa-solid fa-map-location-dot';
+      ic.setAttribute('aria-hidden', 'true');
+      const txt = document.createElement('span');
+      txt.textContent = dict.tubPlanShowOnMap || 'Ver no mapa';
+      mapBtn.appendChild(ic);
+      mapBtn.appendChild(txt);
+      mapBtn.addEventListener('click', () => {
+        showMapCallback(sampleItinerary);
+      });
+      destWrap.appendChild(mapBtn);
     }
 
     left.appendChild(badge);
@@ -193,22 +220,21 @@ function renderRows(rows) {
   });
 }
 
-/**
- * Extracts upcoming bus departures from a `/api/tub/plan` response for outbound sanctuary trips.
- *
- * @param {object} planPayload - Response from `planTubBusRoute`.
- * @returns {{ boardingStop: string, departures: Array<object> }} Normalized departures list.
- */
 function extractOutboundFromPlan(planPayload) {
   const itineraries = Array.isArray(planPayload?.itineraries) ? planPayload.itineraries : [];
   const departures = [];
   const seen = new Set();
   let boardingStop = '';
+  let sampleItinerary = null;
 
   for (const it of itineraries) {
     if (it.cancelled) continue;
     const busLeg = Array.isArray(it.legs) ? it.legs.find((l) => l.mode === 'BUS') : null;
     if (!busLeg) continue;
+
+    if (!sampleItinerary) {
+      sampleItinerary = it;
+    }
 
     const depClock = busLeg.startTime || it.startTime || '';
     const line = String(busLeg.line || '').trim();
@@ -230,16 +256,9 @@ function extractOutboundFromPlan(planPayload) {
     if (departures.length >= 3) break;
   }
 
-  return { boardingStop, departures };
+  return { boardingStop, departures, sampleItinerary };
 }
 
-/**
- * Fetches live/scheduled departures for Bom Jesus and Sameiro in the active direction,
- * dynamically adapting to weekday vs. weekend/holiday TUB lines (e.g., Line 88 vs Line 23).
- *
- * @param {boolean} [force=false] - Bypass the 25-second cache window.
- * @returns {Promise<void>}
- */
 export async function loadSanctuariesLive(force = false) {
   logCall('loadSanctuariesLive', { direction: activeDirection, force });
   const container = document.getElementById('sanctuaries-live-rows');
@@ -279,7 +298,6 @@ export async function loadSanctuariesLive(force = false) {
     const responses = await Promise.all(
       SANCTUARY_TARGETS.map(async (target) => {
         if (isReturn) {
-          // Unfiltered departures at the sanctuary stop automatically reflect today's active line (e.g. L2, L88, or L23)
           const payload = await fetchTubDepartures({
             stopId: target.stopId,
             limit: 6,
@@ -290,23 +308,24 @@ export async function loadSanctuariesLive(force = false) {
             fallbackLine: target.fallbackLine,
             tone: target.tone,
             boardingStop: payload?.stopName || '',
-            departures: Array.isArray(payload?.departures) ? payload.departures : []
+            departures: Array.isArray(payload?.departures) ? payload.departures : [],
+            sampleItinerary: null
           };
         }
 
-        // Outbound from City Center: plan dynamically so weekends/holidays pick Line 23 and weekdays pick Line 88
         const planPayload = await planTubBusRoute({
           from: BRAGA_CENTER_COORD,
           to: target.stopId,
           signal
         });
-        const { boardingStop, departures } = extractOutboundFromPlan(planPayload);
+        const { boardingStop, departures, sampleItinerary } = extractOutboundFromPlan(planPayload);
         return {
           destKey: target.outDestKey,
           fallbackLine: target.fallbackLine,
           tone: target.tone,
           boardingStop,
-          departures
+          departures,
+          sampleItinerary
         };
       })
     );
@@ -324,16 +343,10 @@ export async function loadSanctuariesLive(force = false) {
   }
 }
 
-/**
- * Initializes the live Bom Jesus & Sameiro widget inside `#sanctuaries-accordion`.
- *
- * @param {object} [options] - Integration callbacks.
- * @param {() => void} [options.onOpenTubLive] - Opens the full TUB Live accordion in "Na Cidade".
- * @returns {void}
- */
-export function initSanctuariesLive({ onOpenTubLive } = {}) {
+export function initSanctuariesLive({ onOpenTubLive, onShowMap } = {}) {
   logCall('initSanctuariesLive');
   openTubLiveCallback = typeof onOpenTubLive === 'function' ? onOpenTubLive : null;
+  showMapCallback = typeof onShowMap === 'function' ? onShowMap : null;
 
   const accordion = document.getElementById('sanctuaries-accordion');
   const refreshBtn = document.getElementById('sanctuaries-live-refresh');

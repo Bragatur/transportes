@@ -39,7 +39,9 @@ export function updateAccordionCounts() {
   logCall('updateAccordionCounts');
   const accordions = document.querySelectorAll('details.service-accordion');
   accordions.forEach((accordion) => {
-    const visibleCards = accordion.querySelectorAll('.card:not(.is-hidden)').length;
+    const visibleCards = accordion.querySelectorAll(
+      '.card:not(.is-hidden), .lastmile-card:not(.is-hidden), .acc-info-card:not(.is-hidden)'
+    ).length;
     const countEl = accordion.querySelector('.accordion-count');
     if (countEl) {
       countEl.textContent = `· ${visibleCards}`;

@@ -1,0 +1,20 @@
+{
+  "updatedAt": "2026-12-26",
+  "alerts": [
+    {
+      "id": "bom-jesus-paragem-funicular",
+      "severity": "info",
+      "active": true,
+      "startsAt": "2026-12-11",
+      "endsAt": "2027-03-31",
+      "messages": {
+        "pt": "Linha 2 (Bom Jesus): alteração temporária do local de paragem junto ao acesso ao Funicular devido a obras na zona envolvente.",
+        "en": "Line 2 (Bom Jesus): temporary boarding stop adjustment near the Funicular entrance due to local works.",
+        "es": "Línea 2 (Bom Jesus): cambio temporal de parada junto al acceso al Funicular por obras en la zona.",
+        "fr": "Ligne 2 (Bom Jesus) : déplacement temporaire de l'arrêt près du Funiculaire en raison de travaux.",
+        "de": "Linie 2 (Bom Jesus): vorübergehend verlegte Haltestelle am Zugang zur Standseilbahn wegen Bauarbeiten.",
+        "it": "Linea 2 (Bom Jesus): spostamento temporaneo della fermata vicino alla Funicolare per lavori."
+      }
+    }
+  ]
+}

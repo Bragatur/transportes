@@ -825,7 +825,14 @@ export const TOURISM_TEXT_BINDINGS = {
   'acc-bomjesus-title': 'accBomJesusTitle',
   'acc-bomjesus-desc': 'accBomJesusDesc',
   'acc-parking-title': 'accParkingTitle',
-  'acc-parking-desc': 'accParkingDesc'
+  'acc-parking-desc': 'accParkingDesc',
+  'open-fullscreen-map-label': 'openFullscreenMapLabel',
+  'home-free-parking-label': 'homeFreeParkingLabel',
+  'nav-label-home': 'navHome',
+  'nav-label-around': 'navAround',
+  'nav-label-map': 'navMap',
+  'nav-label-arrive': 'navArrive',
+  'nav-label-parking': 'navParking'
 };
 
 export const TOURISM_HTML_BINDINGS = {
@@ -834,3 +841,258 @@ export const TOURISM_HTML_BINDINGS = {
   'daytrips-heading': 'dayTripsHeading',
   'accessibility-heading': 'accessibilityHeading'
 };
+
+const APP_SHELL_EXTRAS = {
+  pt: {
+    navHome: 'Início',
+    navAround: 'Cidade',
+    navMap: 'Mapa',
+    navArrive: 'Chegar',
+    navParking: 'Parques',
+    openFullscreenMapLabel: 'Abrir Mapa em Ecrã Inteiro',
+    homeFreeParkingLabel: 'Hoje o estacionamento à superfície é gratuito!',
+    homeLiveNowTag: 'Agora em Braga',
+    homeLiveFavTag: 'Favorita',
+    homeLiveTapToView: 'Toque para ver horários ao vivo',
+    sanctuariesLastBusLabel: 'Último hoje',
+    shareCopiedToast: 'Horário copiado para partilhar!',
+    shareFailedToast: 'Não foi possível partilhar automaticamente.',
+    tubTicketsApp: 'App TUB / Cartão recarregável: tarifas mais baixas e transbordo. Aos fins de semana e feriados vigora o Passe x2 (ponto de venda Rechicho aberto ao sábado) e algumas linhas mudam de número.',
+    guideBodyHtml: `
+      <h3><i class="fa-solid fa-plane-arrival" aria-hidden="true"></i> Aeroporto do Porto (OPO) ↔ Braga</h3>
+      <ul>
+        <li><strong>Opção mais rápida (Direto ~50 min):</strong> Autocarro <strong>GetBus</strong> direto do Aeroporto até à Central de Camionagem de Braga (CCTB).</li>
+        <li><strong>Opção de comboio (~1h30):</strong> Apanhe o Metro do Porto (Linha E — Violeta) até <em>Campanhã</em> e siga no comboio <strong>CP Urbano</strong> direto para Braga.</li>
+      </ul>
+      <h3><i class="fa-solid fa-bus-simple" aria-hidden="true"></i> Como usar os Autocarros Urbanos (TUB)</h3>
+      <ul>
+        <li><strong>Bilhetes:</strong> Bilhete simples a bordo (~1,65€) ou cartão pré-pago/App TUB. Aos fins de semana e feriados existe o <strong>Passe x2</strong> (posto Rechicho aberto ao sábado).</li>
+        <li><strong>Santuários:</strong> A <strong>Linha 2</strong> liga o centro ao Elevador do Bom Jesus. Para o Sameiro: <strong>Linha 88</strong> (dias úteis, Rua do Raio) e <strong>Linha 23</strong> (sábados, domingos e feriados).</li>
+      </ul>
+      <h3><i class="fa-solid fa-person-walking" aria-hidden="true"></i> Centro Histórico Pedonal</h3>
+      <ul>
+        <li><strong>Estação de Comboios (CP) → Centro:</strong> ~10 minutos a pé.</li>
+        <li><strong>Central de Camionagem (CCTB) → Centro:</strong> ~6 minutos a pé.</li>
+        <li><strong>Posto de Turismo (Av. da Liberdade) → Sé de Braga:</strong> ~5 minutos a pé.</li>
+      </ul>
+      <h3><i class="fa-solid fa-road" aria-hidden="true"></i> Conduzir e Portagens</h3>
+      <p>As autoestradas A3 e A11 utilizam portagens manuais e eletrónicas. Se viajar com matrícula estrangeira, associe o cartão bancário à matrícula (PT Tolls / Via Verde Visitors) antes ou logo após entrar em Portugal.</p>
+      <h3><i class="fa-solid fa-phone" aria-hidden="true"></i> Contactos Úteis (Disponíveis Offline)</h3>
+      <ul>
+        <li><strong>Posto de Turismo de Braga:</strong> <a href="tel:+351253262550">+351 253 262 550</a> (Av. da Liberdade, nº 1)</li>
+        <li><strong>Emergência Europeia:</strong> <a href="tel:112">112</a></li>
+      </ul>
+    `
+  },
+  en: {
+    navHome: 'Home',
+    navAround: 'City',
+    navMap: 'Map',
+    navArrive: 'Arrive',
+    navParking: 'Parking',
+    openFullscreenMapLabel: 'Open Full-Screen Map',
+    homeFreeParkingLabel: 'Surface parking is FREE today!',
+    homeLiveNowTag: 'Live in Braga',
+    homeLiveFavTag: 'Favorite',
+    homeLiveTapToView: 'Tap to view live departures',
+    sanctuariesLastBusLabel: 'Last today',
+    shareCopiedToast: 'Copied to share!',
+    shareFailedToast: 'Could not share automatically.',
+    tubTicketsApp: 'TUB App / Rechargeable card: lower fares & transfers. On weekends/holidays the Passe x2 applies (Rechicho ticket desk open Saturday) and some line numbers change.',
+    guideBodyHtml: `
+      <h3><i class="fa-solid fa-plane-arrival" aria-hidden="true"></i> Porto Airport (OPO) ↔ Braga</h3>
+      <ul>
+        <li><strong>Fastest option (Direct ~50 min):</strong> <strong>GetBus</strong> direct shuttle from the airport to Braga Bus Terminal (CCTB).</li>
+        <li><strong>By train (~1h30):</strong> Take Metro do Porto (Line E — Purple) to <em>Campanhã</em>, then the direct <strong>CP Urban</strong> train to Braga.</li>
+      </ul>
+      <h3><i class="fa-solid fa-bus-simple" aria-hidden="true"></i> Using TUB Urban Buses</h3>
+      <ul>
+        <li><strong>Tickets:</strong> Single ticket on board (~€1.65) or rechargeable card / TUB App. On weekends/holidays check <strong>Passe x2</strong> (Rechicho desk open Saturday).</li>
+        <li><strong>Sanctuaries:</strong> <strong>Line 2</strong> reaches Bom Jesus Funicular. For Sameiro: <strong>Line 88</strong> (weekdays, Rua do Raio) and <strong>Line 23</strong> (Saturdays, Sundays & holidays).</li>
+      </ul>
+      <h3><i class="fa-solid fa-person-walking" aria-hidden="true"></i> Walkable Historic Center</h3>
+      <ul>
+        <li><strong>Train Station (CP) → Center:</strong> ~10 min walk.</li>
+        <li><strong>Bus Terminal (CCTB) → Center:</strong> ~6 min walk.</li>
+        <li><strong>Tourist Office → Braga Cathedral:</strong> ~5 min walk.</li>
+      </ul>
+      <h3><i class="fa-solid fa-road" aria-hidden="true"></i> Driving &amp; Tolls</h3>
+      <p>The A3 and A11 motorways use both manual and electronic tolls. Foreign-plated cars should register via PT Tolls / EasyToll or Via Verde Visitors.</p>
+      <h3><i class="fa-solid fa-phone" aria-hidden="true"></i> Useful Contacts (Offline)</h3>
+      <ul>
+        <li><strong>Braga Tourist Office:</strong> <a href="tel:+351253262550">+351 253 262 550</a> (Av. da Liberdade, nº 1)</li>
+        <li><strong>European Emergency:</strong> <a href="tel:112">112</a></li>
+      </ul>
+    `
+  },
+  es: {
+    navHome: 'Inicio',
+    navAround: 'Ciudad',
+    navMap: 'Mapa',
+    navArrive: 'Llegar',
+    navParking: 'Parking',
+    openFullscreenMapLabel: 'Abrir Mapa a Pantalla Completa',
+    homeFreeParkingLabel: '¡Hoy el aparcamiento en superficie es gratuito!',
+    homeLiveNowTag: 'Ahora en Braga',
+    homeLiveFavTag: 'Favorita',
+    homeLiveTapToView: 'Pulsa para ver horarios en vivo',
+    sanctuariesLastBusLabel: 'Último hoy',
+    shareCopiedToast: '¡Copiado para compartir!',
+    shareFailedToast: 'No se pudo compartir automáticamente.',
+    tubTicketsApp: 'App TUB / Tarjeta recargable: tarifas más bajas y transbordo. En fines de semana y festivos existe el Passe x2 (punto Rechicho abierto el sábado) y algunas líneas cambian de número.',
+    guideBodyHtml: `
+      <h3><i class="fa-solid fa-plane-arrival" aria-hidden="true"></i> Aeropuerto de Oporto (OPO) ↔ Braga</h3>
+      <ul>
+        <li><strong>Opción más rápida (Directo ~50 min):</strong> Autobús <strong>GetBus</strong> directo hasta la Estación de Autobuses (CCTB).</li>
+        <li><strong>En tren (~1h30):</strong> Metro de Oporto (Línea E) hasta <em>Campanhã</em> + tren <strong>CP Urbano</strong> directo a Braga.</li>
+      </ul>
+      <h3><i class="fa-solid fa-bus-simple" aria-hidden="true"></i> Autobuses Urbanos (TUB)</h3>
+      <ul>
+        <li><strong>Billetes:</strong> Billete a bordo (~1,65€) o tarjeta recargable/App TUB. Fines de semana y festivos: <strong>Passe x2</strong> (punto Rechicho abierto sábado).</li>
+        <li><strong>Santuarios:</strong> <strong>Línea 2</strong> al Funicular de Bom Jesus. Para Sameiro: <strong>Línea 88</strong> (laborables, Rua do Raio) y <strong>Línea 23</strong> (sábados, domingos y festivos).</li>
+      </ul>
+      <h3><i class="fa-solid fa-person-walking" aria-hidden="true"></i> Centro Histórico Peatonal</h3>
+      <ul>
+        <li><strong>Estación de Trenes (CP) → Centro:</strong> ~10 min a pie.</li>
+        <li><strong>Estación de Autobuses (CCTB) → Centro:</strong> ~6 min a pie.</li>
+        <li><strong>Oficina de Turismo → Catedral:</strong> ~5 min a pie.</li>
+      </ul>
+      <h3><i class="fa-solid fa-road" aria-hidden="true"></i> Conducir y Peajes</h3>
+      <p>Las autopistas A3 y A11 usan peajes manuales y electrónicos. Registre matrículas extranjeras en PT Tolls / EasyToll o Via Verde Visitors.</p>
+      <h3><i class="fa-solid fa-phone" aria-hidden="true"></i> Contactos Útiles (Offline)</h3>
+      <ul>
+        <li><strong>Oficina de Turismo de Braga:</strong> <a href="tel:+351253262550">+351 253 262 550</a></li>
+        <li><strong>Emergencias:</strong> <a href="tel:112">112</a></li>
+      </ul>
+    `
+  },
+  fr: {
+    navHome: 'Accueil',
+    navAround: 'Ville',
+    navMap: 'Carte',
+    navArrive: 'Arriver',
+    navParking: 'Parkings',
+    openFullscreenMapLabel: 'Ouvrir la Carte en Plein Écran',
+    homeFreeParkingLabel: 'Aujourd’hui, le stationnement de surface est gratuit !',
+    homeLiveNowTag: 'En direct à Braga',
+    homeLiveFavTag: 'Favorite',
+    homeLiveTapToView: 'Touchez pour voir les horaires en direct',
+    sanctuariesLastBusLabel: 'Dernier aujourd’hui',
+    shareCopiedToast: 'Copié pour partager !',
+    shareFailedToast: 'Partage automatique impossible.',
+    tubTicketsApp: 'App TUB / Carte rechargeable : tarifs réduits. Le week-end et jours fériés : Passe x2 (guichet Rechicho ouvert samedi) et certaines lignes changent de numéro.',
+    guideBodyHtml: `
+      <h3><i class="fa-solid fa-plane-arrival" aria-hidden="true"></i> Aéroport de Porto (OPO) ↔ Braga</h3>
+      <ul>
+        <li><strong>Plus rapide (Direct ~50 min) :</strong> Navette <strong>GetBus</strong> directe jusqu’à la gare routière CCTB.</li>
+        <li><strong>En train (~1h30) :</strong> Métro de Porto (Ligne E) jusqu’à <em>Campanhã</em> + train <strong>CP Urbain</strong> direct vers Braga.</li>
+      </ul>
+      <h3><i class="fa-solid fa-bus-simple" aria-hidden="true"></i> Bus Urbains (TUB)</h3>
+      <ul>
+        <li><strong>Billets :</strong> Billet à bord (~1,65€) ou carte/App TUB. Week-ends/jours fériés : <strong>Passe x2</strong> (point Rechicho ouvert samedi).</li>
+        <li><strong>Sanctuaires :</strong> <strong>Ligne 2</strong> vers le Funiculaire du Bom Jesus. Pour Sameiro : <strong>Ligne 88</strong> (semaine, Rua do Raio) et <strong>Ligne 23</strong> (week-ends et jours fériés).</li>
+      </ul>
+      <h3><i class="fa-solid fa-person-walking" aria-hidden="true"></i> Centre Historique Piéton</h3>
+      <ul>
+        <li><strong>Gare CP → Centre :</strong> ~10 min à pied.</li>
+        <li><strong>Gare Routière (CCTB) → Centre :</strong> ~6 min à pied.</li>
+        <li><strong>Office de Tourisme → Cathédrale :</strong> ~5 min à pied.</li>
+      </ul>
+      <h3><i class="fa-solid fa-road" aria-hidden="true"></i> Conduite et Péages</h3>
+      <p>Les autoroutes A3 et A11 utilisent des péages manuels et électroniques. Enregistrez les véhicules étrangers via PT Tolls / EasyToll ou Via Verde Visitors.</p>
+      <h3><i class="fa-solid fa-phone" aria-hidden="true"></i> Contacts Utiles (Hors ligne)</h3>
+      <ul>
+        <li><strong>Office de Tourisme de Braga :</strong> <a href="tel:+351253262550">+351 253 262 550</a></li>
+        <li><strong>Urgences :</strong> <a href="tel:112">112</a></li>
+      </ul>
+    `
+  },
+  de: {
+    navHome: 'Start',
+    navAround: 'Stadt',
+    navMap: 'Karte',
+    navArrive: 'Anreise',
+    navParking: 'Parken',
+    openFullscreenMapLabel: 'Karte im Vollbild öffnen',
+    homeFreeParkingLabel: 'Heute ist das Parken auf der Straße kostenlos!',
+    homeLiveNowTag: 'Live in Braga',
+    homeLiveFavTag: 'Favorit',
+    homeLiveTapToView: 'Tippen für Live-Abfahrten',
+    sanctuariesLastBusLabel: 'Letzter heute',
+    shareCopiedToast: 'Zum Teilen kopiert!',
+    shareFailedToast: 'Automatisches Teilen nicht möglich.',
+    tubTicketsApp: 'TUB-App / Guthabenkarte: günstigere Tarife. An Wochenenden/Feiertagen gilt Passe x2 (Verkaufsstelle Rechicho samstags offen) und manche Liniennummern wechseln.',
+    guideBodyHtml: `
+      <h3><i class="fa-solid fa-plane-arrival" aria-hidden="true"></i> Flughafen Porto (OPO) ↔ Braga</h3>
+      <ul>
+        <li><strong>Schnellste Option (Direkt ~50 Min.):</strong> <strong>GetBus</strong> direkt zum Busbahnhof Braga (CCTB).</li>
+        <li><strong>Mit dem Zug (~1h30):</strong> Metro Porto (Linie E) bis <em>Campanhã</em> + <strong>CP-Regionalzug</strong> direkt nach Braga.</li>
+      </ul>
+      <h3><i class="fa-solid fa-bus-simple" aria-hidden="true"></i> TUB-Stadtbusse</h3>
+      <ul>
+        <li><strong>Tickets:</strong> Einzelticket beim Fahrer (~1,65€) oder TUB-App/Karte. Wochenende/Feiertag: <strong>Passe x2</strong> (Rechicho samstags geöffnet).</li>
+        <li><strong>Heiligtümer:</strong> <strong>Linie 2</strong> zur Standseilbahn Bom Jesus. Zum Sameiro: <strong>Linie 88</strong> (werktags, Rua do Raio) und <strong>Linie 23</strong> (Samstag, Sonntag & Feiertage).</li>
+      </ul>
+      <h3><i class="fa-solid fa-person-walking" aria-hidden="true"></i> Altstadt zu Fuß</h3>
+      <ul>
+        <li><strong>Bahnhof (CP) → Zentrum:</strong> ~10 Min. zu Fuß.</li>
+        <li><strong>Busbahnhof (CCTB) → Zentrum:</strong> ~6 Min. zu Fuß.</li>
+        <li><strong>Touristeninformation → Kathedrale:</strong> ~5 Min. zu Fuß.</li>
+      </ul>
+      <h3><i class="fa-solid fa-road" aria-hidden="true"></i> Auto &amp; Maut</h3>
+      <p>Die Autobahnen A3 und A11 nutzen manuelle und elektronische Maut. Ausländische Fahrzeuge über PT Tolls / EasyToll oder Via Verde Visitors registrieren.</p>
+      <h3><i class="fa-solid fa-phone" aria-hidden="true"></i> Wichtige Kontakte (Offline)</h3>
+      <ul>
+        <li><strong>Touristeninformation Braga:</strong> <a href="tel:+351253262550">+351 253 262 550</a></li>
+        <li><strong>Notruf:</strong> <a href="tel:112">112</a></li>
+      </ul>
+    `
+  },
+  it: {
+    navHome: 'Home',
+    navAround: 'Città',
+    navMap: 'Mappa',
+    navArrive: 'Arrivo',
+    navParking: 'Parcheggi',
+    openFullscreenMapLabel: 'Apri Mappa a Schermo Intero',
+    homeFreeParkingLabel: 'Oggi il parcheggio in superficie è gratuito!',
+    homeLiveNowTag: 'Ora a Braga',
+    homeLiveFavTag: 'Preferita',
+    homeLiveTapToView: 'Tocca per gli orari in diretta',
+    sanctuariesLastBusLabel: 'Ultimo oggi',
+    shareCopiedToast: 'Copiato per condividere!',
+    shareFailedToast: 'Impossibile condividere automaticamente.',
+    tubTicketsApp: 'App TUB / Carta ricaricabile: tariffe ridotte. Nei weekend e festivi vale il Passe x2 (punto Rechicho aperto sabato) e alcune linee cambiano numero.',
+    guideBodyHtml: `
+      <h3><i class="fa-solid fa-plane-arrival" aria-hidden="true"></i> Aeroporto di Porto (OPO) ↔ Braga</h3>
+      <ul>
+        <li><strong>Più veloce (Diretto ~50 min):</strong> Navetta <strong>GetBus</strong> diretta all’autostazione CCTB.</li>
+        <li><strong>In treno (~1h30):</strong> Metro Porto (Linea E) fino a <em>Campanhã</em> + treno <strong>CP Urbano</strong> diretto a Braga.</li>
+      </ul>
+      <h3><i class="fa-solid fa-bus-simple" aria-hidden="true"></i> Autobus Urbani (TUB)</h3>
+      <ul>
+        <li><strong>Biglietti:</strong> Biglietto a bordo (~1,65€) o App/carta TUB. Weekend e festivi: <strong>Passe x2</strong> (Rechicho aperto sabato).</li>
+        <li><strong>Santuari:</strong> <strong>Linea 2</strong> per la Funicolare di Bom Jesus. Per Sameiro: <strong>Linea 88</strong> (feriali, Rua do Raio) e <strong>Linea 23</strong> (sabato, domenica e festivi).</li>
+      </ul>
+      <h3><i class="fa-solid fa-person-walking" aria-hidden="true"></i> Centro Storico a Piedi</h3>
+      <ul>
+        <li><strong>Stazione CP → Centro:</strong> ~10 min a piedi.</li>
+        <li><strong>Autostazione (CCTB) → Centro:</strong> ~6 min a piedi.</li>
+        <li><strong>Ufficio Turistico → Cattedrale:</strong> ~5 min a piedi.</li>
+      </ul>
+      <h3><i class="fa-solid fa-road" aria-hidden="true"></i> Auto e Pedaggi</h3>
+      <p>Le autostrade A3 e A11 utilizzano pedaggi manuali ed elettronici. Registrate le targhe estere con PT Tolls / EasyToll o Via Verde Visitors.</p>
+      <h3><i class="fa-solid fa-phone" aria-hidden="true"></i> Contatti Utili (Offline)</h3>
+      <ul>
+        <li><strong>Ufficio Turistico di Braga:</strong> <a href="tel:+351253262550">+351 253 262 550</a></li>
+        <li><strong>Emergenza:</strong> <a href="tel:112">112</a></li>
+      </ul>
+    `
+  }
+};
+
+for (const [langCode, extras] of Object.entries(APP_SHELL_EXTRAS)) {
+  if (TOURISM_TRANSLATIONS[langCode]) {
+    Object.assign(TOURISM_TRANSLATIONS[langCode], extras);
+  }
+}

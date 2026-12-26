@@ -1,23 +1,27 @@
 /**
- * Feature: Integrated Interactive Braga Mobility Map (Leaflet + OpenStreetMap)
+ * Feature: Integrated Full-Screen Dark Braga Mobility Map (Leaflet + CartoDB Dark Matter)
  *
- * Renders an interactive, lazy-loaded map inside `#braga-map-accordion` in
- * "Na Cidade" so tourists can explore Braga without leaving the app:
- * - Featured TUB bus stops (click any marker -> 1-tap jump to live departures)
- * - Key tourist landmarks (Sé, Arco da Porta Nova, Posto de Turismo, Bom Jesus, Sameiro, CP, CCTB)
+ * Powers the dedicated `#section-map` full-screen app tab (accessible directly
+ * from the bottom navigation bar, Home shortcut, or "Ver trajeto no mapa" inside
+ * the TUB planner & sanctuaries widget):
+ * - Dark CartoDB basemap matching the granite-slate + baroque gold UI theme
+ * - Interactive slide-up Bottom Sheet when tapping any stop, landmark, or car park
+ *   (no cramped light popup boxes!)
+ * - Featured TUB bus stops (1-tap jump to live schedules + share stop)
+ * - Key tourist landmarks (Sé, Arco da Porta Nova, Posto de Turismo, Bom Jesus, Sameiro, Forum, Tibães)
  * - Main underground & surface car parks
  * - Historic Center pedestrian zone highlight
  * - User's live GPS position ("Onde estou")
- * - Planned TUB bus route polyline visualization when triggered from `tubPlanner.js`
+ * - Planned TUB bus route polyline visualization
  *
  * Security & Accessibility:
- * - Builds all Leaflet popup DOM content using safe `document.createElement` + `textContent`
- *   (zero `innerHTML` on dynamic data).
+ * - Zero `innerHTML` on dynamic data (bottom sheet uses `textContent`).
  */
 
 import { APP_CONFIG } from './config.js';
 import { logCall } from './logger.js';
 import { TRANSLATIONS } from './translations.js';
+import { shareTransitInfo } from './share.js';
 
 const BRAGA_CENTER = [41.5512, -8.4229];
 
@@ -62,7 +66,9 @@ const PEDESTRIAN_ZONE_COORDS = [
 let mapInstance = null;
 let layers = { tub: null, spots: null, parking: null, pedestrian: null, route: null, user: null };
 let activeLayers = { tub: true, spots: true, parking: true, pedestrian: true };
+let selectedPin = null;
 let onSelectTubStopCb = null;
+let onNavigateToMapCb = null;
 
 function getDict() {
   const lang = (document.documentElement.lang || APP_CONFIG.defaultLang).slice(0, 2);
@@ -75,53 +81,45 @@ function createPinIcon(color, iconClass) {
   return L.divIcon({
     className: 'braga-map-pin-wrap',
     html: `<span class="braga-map-pin" style="--pin-bg:${color}"><i class="${iconClass}" aria-hidden="true"></i></span>`,
-    iconSize: [28, 28],
-    iconAnchor: [14, 14],
-    popupAnchor: [0, -14]
+    iconSize: [30, 30],
+    iconAnchor: [15, 15]
   });
 }
 
-function buildPopupNode({ title, subtitle, lat, lon, tubStopId }) {
+function closeMapSheet() {
+  const sheet = document.getElementById('map-bottom-sheet');
+  if (sheet) sheet.classList.remove('is-open');
+  selectedPin = null;
+}
+
+function openMapSheet({ title, subtitle, category, lat, lon, tubStopId }) {
+  const sheet = document.getElementById('map-bottom-sheet');
+  const titleEl = document.getElementById('map-sheet-title');
+  const subEl = document.getElementById('map-sheet-sub');
+  const catEl = document.getElementById('map-sheet-category');
+  const liveBtn = document.getElementById('map-sheet-live-btn');
+  const walkLink = document.getElementById('map-sheet-walk-link');
+  const liveLabel = document.getElementById('map-sheet-live-label');
+  const walkLabel = document.getElementById('map-sheet-walk-label');
+
+  if (!sheet) return;
   const dict = getDict();
-  const wrap = document.createElement('div');
-  wrap.className = 'braga-map-popup';
+  selectedPin = { title, subtitle, lat, lon, tubStopId };
 
-  const heading = document.createElement('strong');
-  heading.className = 'braga-map-popup-title';
-  heading.textContent = title;
-  wrap.appendChild(heading);
+  if (titleEl) titleEl.textContent = title;
+  if (subEl) subEl.textContent = subtitle || '';
+  if (catEl) catEl.textContent = category || 'Braga';
+  if (liveLabel) liveLabel.textContent = dict.mapOpenTubLive;
+  if (walkLabel) walkLabel.textContent = dict.mapWalkHere;
 
-  if (subtitle) {
-    const sub = document.createElement('div');
-    sub.className = 'braga-map-popup-sub';
-    sub.textContent = subtitle;
-    wrap.appendChild(sub);
+  if (liveBtn) {
+    liveBtn.style.display = tubStopId ? 'inline-flex' : 'none';
+  }
+  if (walkLink) {
+    walkLink.href = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${lat},${lon}`)}&travelmode=walking`;
   }
 
-  const actions = document.createElement('div');
-  actions.className = 'braga-map-popup-actions';
-
-  if (tubStopId && typeof onSelectTubStopCb === 'function') {
-    const liveBtn = document.createElement('button');
-    liveBtn.type = 'button';
-    liveBtn.className = 'braga-map-popup-btn braga-map-popup-btn--gold';
-    liveBtn.textContent = dict.mapOpenTubLive;
-    liveBtn.addEventListener('click', () => {
-      onSelectTubStopCb(tubStopId, title);
-    });
-    actions.appendChild(liveBtn);
-  }
-
-  const walkLink = document.createElement('a');
-  walkLink.className = 'braga-map-popup-btn';
-  walkLink.href = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${lat},${lon}`)}&travelmode=walking`;
-  walkLink.target = '_blank';
-  walkLink.rel = 'noopener noreferrer';
-  walkLink.textContent = dict.mapWalkHere;
-  actions.appendChild(walkLink);
-
-  wrap.appendChild(actions);
-  return wrap;
+  sheet.classList.add('is-open');
 }
 
 function populateLayers() {
@@ -134,40 +132,52 @@ function populateLayers() {
   if (layers.parking) layers.parking.clearLayers();
   if (layers.pedestrian) layers.pedestrian.clearLayers();
 
-  const tubIcon = createPinIcon('#0ea5e9', 'fa-solid fa-bus-simple');
+  const tubIcon = createPinIcon('#38bdf8', 'fa-solid fa-bus-simple');
   MAP_POINTS.tub.forEach((pt) => {
     L.marker([pt.lat, pt.lon], { icon: tubIcon })
-      .bindPopup(() => buildPopupNode({
-        title: pt.name,
-        subtitle: dict[pt.infoKey] || 'TUB Braga',
-        lat: pt.lat,
-        lon: pt.lon,
-        tubStopId: pt.id
-      }))
+      .on('click', () => {
+        openMapSheet({
+          title: pt.name,
+          subtitle: dict[pt.infoKey] || 'TUB Braga',
+          category: dict.mapLayerTub,
+          lat: pt.lat,
+          lon: pt.lon,
+          tubStopId: pt.id
+        });
+        mapInstance.panTo([pt.lat, pt.lon], { animate: true });
+      })
       .addTo(layers.tub);
   });
 
-  const spotIcon = createPinIcon('#d4a64f', 'fa-solid fa-landmark');
+  const spotIcon = createPinIcon('#e2b866', 'fa-solid fa-landmark');
   MAP_POINTS.spots.forEach((pt) => {
     L.marker([pt.lat, pt.lon], { icon: spotIcon })
-      .bindPopup(() => buildPopupNode({
-        title: pt.name,
-        subtitle: dict[pt.infoKey] || '',
-        lat: pt.lat,
-        lon: pt.lon
-      }))
+      .on('click', () => {
+        openMapSheet({
+          title: pt.name,
+          subtitle: dict[pt.infoKey] || '',
+          category: dict.mapLayerSpots,
+          lat: pt.lat,
+          lon: pt.lon
+        });
+        mapInstance.panTo([pt.lat, pt.lon], { animate: true });
+      })
       .addTo(layers.spots);
   });
 
   const parkIcon = createPinIcon('#10b981', 'fa-solid fa-square-parking');
   MAP_POINTS.parking.forEach((pt) => {
     L.marker([pt.lat, pt.lon], { icon: parkIcon })
-      .bindPopup(() => buildPopupNode({
-        title: pt.name,
-        subtitle: dict[pt.infoKey] || '',
-        lat: pt.lat,
-        lon: pt.lon
-      }))
+      .on('click', () => {
+        openMapSheet({
+          title: pt.name,
+          subtitle: dict[pt.infoKey] || '',
+          category: dict.mapLayerParking,
+          lat: pt.lat,
+          lon: pt.lon
+        });
+        mapInstance.panTo([pt.lat, pt.lon], { animate: true });
+      })
       .addTo(layers.parking);
   });
 
@@ -176,7 +186,7 @@ function populateLayers() {
     weight: 2,
     dashArray: '5, 5',
     fillColor: '#e2b866',
-    fillOpacity: 0.16
+    fillOpacity: 0.14
   })
     .bindTooltip(dict.mapPedestrianZoneTooltip, { sticky: true })
     .addTo(layers.pedestrian);
@@ -196,7 +206,7 @@ function syncLayerVisibility() {
 }
 
 /**
- * Ensures the Leaflet map is initialized once the container is visible.
+ * Ensures the full-screen dark Leaflet map is initialized once `#section-map` is visible.
  *
  * @returns {boolean} True if map is ready.
  */
@@ -213,7 +223,7 @@ export function ensureBragaMap() {
   if (fallbackEl) fallbackEl.style.display = 'none';
 
   if (mapInstance) {
-    window.setTimeout(() => mapInstance.invalidateSize(), 80);
+    window.setTimeout(() => mapInstance.invalidateSize(), 120);
     return true;
   }
 
@@ -221,13 +231,21 @@ export function ensureBragaMap() {
   mapInstance = L.map(container, {
     center: BRAGA_CENTER,
     zoom: 14,
-    scrollWheelZoom: false
+    zoomControl: false
   });
 
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  L.control.zoom({ position: 'topright' }).addTo(mapInstance);
+
+  // Dark CartoDB tiles matching Visit Braga granite-slate + baroque gold aesthetic
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
     maxZoom: 19,
-    attribution: '&copy; OpenStreetMap'
+    subdomains: 'abcd',
+    attribution: '&copy; OpenStreetMap &copy; CARTO'
   }).addTo(mapInstance);
+
+  mapInstance.on('click', () => {
+    closeMapSheet();
+  });
 
   layers.pedestrian = L.layerGroup();
   layers.tub = L.layerGroup();
@@ -239,85 +257,85 @@ export function ensureBragaMap() {
   populateLayers();
   syncLayerVisibility();
 
-  window.setTimeout(() => mapInstance.invalidateSize(), 120);
+  window.setTimeout(() => mapInstance.invalidateSize(), 180);
   return true;
 }
 
 /**
- * Draws a planned TUB itinerary (walk + bus legs) on the integrated map and fits bounds.
+ * Opens the full-screen Map tab and draws a planned TUB itinerary (walk + bus legs).
  *
  * @param {object} itinerary - Normalized itinerary from `tubMobilityService.js`.
  * @returns {void}
  */
 export function showRouteOnBragaMap(itinerary) {
   logCall('showRouteOnBragaMap');
-  const accordion = document.getElementById('braga-map-accordion');
-  if (accordion) {
-    accordion.open = true;
-    accordion.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  if (typeof onNavigateToMapCb === 'function') {
+    onNavigateToMapCb();
   }
 
-  if (!ensureBragaMap() || !window.L || !layers.route) return;
-  const L = window.L;
-  layers.route.clearLayers();
+  window.setTimeout(() => {
+    if (!ensureBragaMap() || !window.L || !layers.route) return;
+    const L = window.L;
+    layers.route.clearLayers();
 
-  const boundsPoints = [];
-  const legs = Array.isArray(itinerary?.legs) ? itinerary.legs : [];
+    const boundsPoints = [];
+    const legs = Array.isArray(itinerary?.legs) ? itinerary.legs : [];
 
-  legs.forEach((leg) => {
-    const pts = [];
-    if (Number.isFinite(leg.fromLat) && Number.isFinite(leg.fromLon)) {
-      pts.push([leg.fromLat, leg.fromLon]);
-    }
-    if (Array.isArray(leg.intermediateStops)) {
-      leg.intermediateStops.forEach((st) => {
-        if (Number.isFinite(st.lat) && Number.isFinite(st.lon)) {
-          pts.push([st.lat, st.lon]);
-        }
-      });
-    }
-    if (Number.isFinite(leg.toLat) && Number.isFinite(leg.toLon)) {
-      pts.push([leg.toLat, leg.toLon]);
-    }
-
-    if (pts.length >= 2) {
-      const isBus = leg.mode === 'BUS';
-      L.polyline(pts, {
-        color: isBus ? '#e2b866' : '#38bdf8',
-        weight: isBus ? 5 : 3,
-        dashArray: isBus ? null : '6, 6',
-        opacity: 0.95
-      }).addTo(layers.route);
-
-      pts.forEach((p) => boundsPoints.push(p));
-
-      if (isBus) {
-        L.circleMarker(pts[0], {
-          radius: 7,
-          color: '#0e1015',
-          weight: 2,
-          fillColor: '#e2b866',
-          fillOpacity: 1
-        })
-          .bindTooltip(`${leg.line}: ${leg.fromName}`)
-          .addTo(layers.route);
-
-        L.circleMarker(pts[pts.length - 1], {
-          radius: 7,
-          color: '#0e1015',
-          weight: 2,
-          fillColor: '#10b981',
-          fillOpacity: 1
-        })
-          .bindTooltip(`${leg.line}: ${leg.toName}`)
-          .addTo(layers.route);
+    legs.forEach((leg) => {
+      const pts = [];
+      if (Number.isFinite(leg.fromLat) && Number.isFinite(leg.fromLon)) {
+        pts.push([leg.fromLat, leg.fromLon]);
       }
-    }
-  });
+      if (Array.isArray(leg.intermediateStops)) {
+        leg.intermediateStops.forEach((st) => {
+          if (Number.isFinite(st.lat) && Number.isFinite(st.lon)) {
+            pts.push([st.lat, st.lon]);
+          }
+        });
+      }
+      if (Number.isFinite(leg.toLat) && Number.isFinite(leg.toLon)) {
+        pts.push([leg.toLat, leg.toLon]);
+      }
 
-  if (boundsPoints.length >= 2) {
-    mapInstance.fitBounds(boundsPoints, { padding: [36, 36] });
-  }
+      if (pts.length >= 2) {
+        const isBus = leg.mode === 'BUS';
+        L.polyline(pts, {
+          color: isBus ? '#e2b866' : '#38bdf8',
+          weight: isBus ? 5 : 3.5,
+          dashArray: isBus ? null : '6, 6',
+          opacity: 0.95
+        }).addTo(layers.route);
+
+        pts.forEach((p) => boundsPoints.push(p));
+
+        if (isBus) {
+          L.circleMarker(pts[0], {
+            radius: 7,
+            color: '#0e1015',
+            weight: 2,
+            fillColor: '#e2b866',
+            fillOpacity: 1
+          })
+            .bindTooltip(`${leg.line}: ${leg.fromName}`)
+            .addTo(layers.route);
+
+          L.circleMarker(pts[pts.length - 1], {
+            radius: 7,
+            color: '#0e1015',
+            weight: 2,
+            fillColor: '#10b981',
+            fillOpacity: 1
+          })
+            .bindTooltip(`${leg.line}: ${leg.toName}`)
+            .addTo(layers.route);
+        }
+      }
+    });
+
+    if (boundsPoints.length >= 2) {
+      mapInstance.fitBounds(boundsPoints, { padding: [52, 52] });
+    }
+  }, 220);
 }
 
 function handleLocateOnMap() {
@@ -355,24 +373,17 @@ function handleLocateOnMap() {
 }
 
 /**
- * Initializes the Braga interactive map accordion, layer toggles, and GPS button.
+ * Initializes the full-screen dark map view, floating layer chips, GPS button, and Bottom Sheet.
  *
  * @param {object} [options] - Integration callbacks.
  * @param {(stopId: string, stopName: string) => void} [options.onSelectTubStop] - Jump to TUB live departures.
+ * @param {() => void} [options.onNavigateToMap] - Open the `#section-map` view.
  * @returns {void}
  */
-export function initBragaMap({ onSelectTubStop } = {}) {
+export function initBragaMap({ onSelectTubStop, onNavigateToMap } = {}) {
   logCall('initBragaMap');
   onSelectTubStopCb = typeof onSelectTubStop === 'function' ? onSelectTubStop : null;
-
-  const accordion = document.getElementById('braga-map-accordion');
-  if (accordion) {
-    accordion.addEventListener('toggle', () => {
-      if (accordion.open) {
-        ensureBragaMap();
-      }
-    });
-  }
+  onNavigateToMapCb = typeof onNavigateToMap === 'function' ? onNavigateToMap : null;
 
   const filterBtns = document.querySelectorAll('.map-layer-chip');
   filterBtns.forEach((btn) => {
@@ -389,6 +400,34 @@ export function initBragaMap({ onSelectTubStop } = {}) {
   const locateBtn = document.getElementById('braga-map-locate-btn');
   if (locateBtn) {
     locateBtn.addEventListener('click', handleLocateOnMap);
+  }
+
+  const sheetClose = document.getElementById('map-sheet-close');
+  if (sheetClose) {
+    sheetClose.addEventListener('click', closeMapSheet);
+  }
+
+  const sheetLiveBtn = document.getElementById('map-sheet-live-btn');
+  if (sheetLiveBtn) {
+    sheetLiveBtn.addEventListener('click', () => {
+      if (selectedPin?.tubStopId && typeof onSelectTubStopCb === 'function') {
+        const { tubStopId, title } = selectedPin;
+        closeMapSheet();
+        onSelectTubStopCb(tubStopId, title);
+      }
+    });
+  }
+
+  const sheetShareBtn = document.getElementById('map-sheet-share-btn');
+  if (sheetShareBtn) {
+    sheetShareBtn.addEventListener('click', () => {
+      if (!selectedPin) return;
+      shareTransitInfo({
+        title: selectedPin.title,
+        text: `${selectedPin.title}${selectedPin.subtitle ? ` — ${selectedPin.subtitle}` : ''}`,
+        url: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${selectedPin.lat},${selectedPin.lon}`)}`
+      });
+    });
   }
 
   window.addEventListener('braga:langchange', () => {
