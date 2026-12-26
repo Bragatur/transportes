@@ -54,81 +54,17 @@ const MAP_POINTS = {
   ]
 };
 
-/** Approximate polygon of Braga's Historic Center pedestrian-restricted core */
-const PEDESTRIAN_ZONE_COORDS = [
-  [41.5523, -8.4296],
-  [41.5526, -8.4242],
-  [41.5518, -8.4226],
-  [41.5492, -8.4234],
-  [41.5488, -8.4285],
-  [41.5503, -8.4301]
-];
-
-/**
- * Approximate corridor polygons for Braga's EUB paid surface parking zones
- * ("Zona de Estacionamento de Duração Limitada" — https://eub.pt/).
- * Grouped around the official EUB street listings outside the pedestrian core.
- */
-const PAID_PARKING_ZONES = [
-  {
-    nameKey: 'mapPaidZoneCentralName',
-    streetsKey: 'mapPaidZoneCentralStreets',
-    center: [41.5522, -8.4212],
-    coords: [
-      [41.5538, -8.4241],
-      [41.5534, -8.4192],
-      [41.5512, -8.4188],
-      [41.5507, -8.4222],
-      [41.5520, -8.4226],
-      [41.5527, -8.4241]
-    ]
-  },
-  {
-    nameKey: 'mapPaidZoneHortasName',
-    streetsKey: 'mapPaidZoneHortasStreets',
-    center: [41.5485, -8.4316],
-    coords: [
-      [41.5507, -8.4302],
-      [41.5501, -8.4335],
-      [41.5473, -8.4334],
-      [41.5469, -8.4293],
-      [41.5486, -8.4287]
-    ]
-  },
-  {
-    nameKey: 'mapPaidZoneRaioName',
-    streetsKey: 'mapPaidZoneRaioStreets',
-    center: [41.5482, -8.4202],
-    coords: [
-      [41.5505, -8.4228],
-      [41.5505, -8.4178],
-      [41.5458, -8.4175],
-      [41.5456, -8.4224],
-      [41.5488, -8.4232]
-    ]
-  },
-  {
-    nameKey: 'mapPaidZoneJoaoName',
-    streetsKey: 'mapPaidZoneJoaoStreets',
-    center: [41.5474, -8.4135],
-    coords: [
-      [41.5514, -8.4169],
-      [41.5508, -8.4106],
-      [41.5446, -8.4112],
-      [41.5448, -8.4169]
-    ]
-  },
-  {
-    nameKey: 'mapPaidZoneComercioName',
-    streetsKey: 'mapPaidZoneComercioStreets',
-    center: [41.5542, -8.4267],
-    coords: [
-      [41.5553, -8.4292],
-      [41.5554, -8.4244],
-      [41.5528, -8.4243],
-      [41.5525, -8.4296]
-    ]
-  }
+/** Fallback perimeter if /public/data/map-zones.json has not loaded yet */
+const FALLBACK_PEDESTRIAN_PERIMETER = [
+  [41.55021, -8.42967],
+  [41.5515, -8.42749],
+  [41.55272, -8.42879],
+  [41.5522, -8.42357],
+  [41.55151, -8.41823],
+  [41.54908, -8.42156],
+  [41.54964, -8.42412],
+  [41.54791, -8.42641],
+  [41.54966, -8.42845]
 ];
 
 const EUB_OFFICE = {
@@ -142,9 +78,35 @@ let currentBasemapLayer = null;
 let activeStyleKey = APP_CONFIG.map?.defaultStyle || 'dark';
 let layers = { tub: null, spots: null, parking: null, paidParking: null, pedestrian: null, route: null, user: null };
 let activeLayers = { tub: true, spots: true, parking: true, paidParking: true, pedestrian: true };
+let mapZonesData = null;
+let mapZonesPromise = null;
 let selectedPin = null;
 let onSelectTubStopCb = null;
 let onNavigateToMapCb = null;
+
+function getCoordsMidpoint(coords) {
+  if (!Array.isArray(coords) || coords.length === 0) return BRAGA_CENTER;
+  const mid = coords[Math.floor(coords.length / 2)];
+  return Array.isArray(mid) && mid.length >= 2 ? [mid[0], mid[1]] : BRAGA_CENTER;
+}
+
+function loadMapZonesData() {
+  if (mapZonesData) return Promise.resolve(mapZonesData);
+  if (mapZonesPromise) return mapZonesPromise;
+  mapZonesPromise = fetch('/public/data/map-zones.json')
+    .then((res) => (res.ok ? res.json() : null))
+    .then((data) => {
+      if (data && Array.isArray(data.eubPaidStreets)) {
+        mapZonesData = data;
+        if (mapInstance) {
+          populateLayers();
+        }
+      }
+      return mapZonesData;
+    })
+    .catch(() => null);
+  return mapZonesPromise;
+}
 
 function buildBasemapConfigs() {
   const key = APP_CONFIG.map?.cartoApiKey
@@ -325,35 +287,51 @@ function populateLayers() {
   if (layers.paidParking) layers.paidParking.clearLayers();
   if (layers.pedestrian) layers.pedestrian.clearLayers();
 
-  PAID_PARKING_ZONES.forEach((zone) => {
-    L.polygon(zone.coords, {
-      color: '#3b82f6',
-      weight: 2,
-      fillColor: '#3b82f6',
-      fillOpacity: 0.2
+  const paidStreets = mapZonesData?.eubPaidStreets || [];
+  paidStreets.forEach((street) => {
+    if (!Array.isArray(street.coords) || street.coords.length < 2) return;
+    const midpoint = getCoordsMidpoint(street.coords);
+    const openPaidStreetSheet = (event) => {
+      L.DomEvent.stopPropagation(event);
+      const freeToday = isFreeSurfaceParkingDay(new Date());
+      const subtitle = [
+        dict.mapPaidZoneTariff || '',
+        dict.mapPaidZoneNote || ''
+      ].filter(Boolean).join('\n');
+      openMapSheet({
+        title: street.name,
+        subtitle,
+        category: dict.mapPaidZoneCategory,
+        lat: midpoint[0],
+        lon: midpoint[1],
+        badgeText: freeToday ? dict.mapPaidZoneFreeToday : dict.mapPaidZonePaidToday,
+        badgeTone: freeToday ? 'free' : 'paid',
+        infoUrl: EUB_OFFICE.url,
+        infoLabel: dict.mapPaidZoneLinkLabel
+      });
+      mapInstance.panTo(midpoint, { animate: true });
+    };
+
+    // Soft outer halo for clear visibility across dark/light/satellite basemaps & easy mobile tap
+    L.polyline(street.coords, {
+      color: '#60a5fa',
+      weight: 11,
+      opacity: 0.24,
+      lineCap: 'round',
+      lineJoin: 'round'
     })
-      .bindTooltip(dict.mapPaidZoneTooltip, { sticky: true })
-      .on('click', (event) => {
-        L.DomEvent.stopPropagation(event);
-        const freeToday = isFreeSurfaceParkingDay(new Date());
-        const subtitle = [
-          dict[zone.streetsKey] || '',
-          dict.mapPaidZoneTariff || '',
-          dict.mapPaidZoneNote || ''
-        ].filter(Boolean).join('\n');
-        openMapSheet({
-          title: dict[zone.nameKey] || 'EUB',
-          subtitle,
-          category: dict.mapPaidZoneCategory,
-          lat: zone.center[0],
-          lon: zone.center[1],
-          badgeText: freeToday ? dict.mapPaidZoneFreeToday : dict.mapPaidZonePaidToday,
-          badgeTone: freeToday ? 'free' : 'paid',
-          infoUrl: EUB_OFFICE.url,
-          infoLabel: dict.mapPaidZoneLinkLabel
-        });
-        mapInstance.panTo(zone.center, { animate: true });
-      })
+      .on('click', openPaidStreetSheet)
+      .addTo(layers.paidParking);
+
+    L.polyline(street.coords, {
+      color: '#2563eb',
+      weight: 4.5,
+      opacity: 0.94,
+      lineCap: 'round',
+      lineJoin: 'round'
+    })
+      .bindTooltip(`${street.name} · ${dict.mapPaidZoneTooltip}`, { sticky: true })
+      .on('click', openPaidStreetSheet)
       .addTo(layers.paidParking);
   });
 
@@ -425,15 +403,62 @@ function populateLayers() {
       .addTo(layers.parking);
   });
 
-  L.polygon(PEDESTRIAN_ZONE_COORDS, {
+  const openPedestrianSheet = (event, title, coords) => {
+    L.DomEvent.stopPropagation(event);
+    const midpoint = getCoordsMidpoint(coords);
+    openMapSheet({
+      title: title || dict.mapLayerPedestrian,
+      subtitle: dict.mapPedestrianAccessInfo || dict.mapPedestrianZoneTooltip,
+      category: dict.mapLayerPedestrian,
+      lat: midpoint[0],
+      lon: midpoint[1]
+    });
+    mapInstance.panTo(midpoint, { animate: true });
+  };
+
+  // 1. Municipal pedestrian perimeter (Anexo 4 — Código Regulamentar CM Braga)
+  const perimeterCoords = mapZonesData?.pedestrianPerimeter || FALLBACK_PEDESTRIAN_PERIMETER;
+  L.polygon(perimeterCoords, {
     color: '#e2b866',
-    weight: 2,
+    weight: 1.8,
     dashArray: '5, 5',
     fillColor: '#e2b866',
-    fillOpacity: 0.14
+    fillOpacity: 0.09
   })
     .bindTooltip(dict.mapPedestrianZoneTooltip, { sticky: true })
+    .on('click', (event) => openPedestrianSheet(event, dict.mapLayerPedestrian, perimeterCoords))
     .addTo(layers.pedestrian);
+
+  // 2. Exact OSM pedestrian plazas & squares
+  const pedAreas = mapZonesData?.pedestrianAreas || [];
+  pedAreas.forEach((area) => {
+    if (!Array.isArray(area.coords) || area.coords.length < 3) return;
+    L.polygon(area.coords, {
+      color: '#f5d07a',
+      weight: 1.4,
+      fillColor: '#e2b866',
+      fillOpacity: 0.28
+    })
+      .bindTooltip(`${area.name} · ${dict.mapLayerPedestrian}`, { sticky: true })
+      .on('click', (event) => openPedestrianSheet(event, area.name, area.coords))
+      .addTo(layers.pedestrian);
+  });
+
+  // 3. Exact OSM pedestrian street axes
+  const pedStreets = mapZonesData?.pedestrianStreets || [];
+  pedStreets.forEach((street) => {
+    if (!Array.isArray(street.coords) || street.coords.length < 2) return;
+    L.polyline(street.coords, {
+      color: '#e2b866',
+      weight: 4.2,
+      opacity: 0.88,
+      lineCap: 'round',
+      lineJoin: 'round'
+    })
+      .bindTooltip(`${street.name} · ${dict.mapLayerPedestrian}`, { sticky: true })
+      .on('click', (event) => openPedestrianSheet(event, street.name, street.coords))
+      .addTo(layers.pedestrian);
+  });
 }
 
 function syncLayerVisibility() {
@@ -501,6 +526,7 @@ export function ensureBragaMap() {
 
   populateLayers();
   syncLayerVisibility();
+  loadMapZonesData();
 
   window.setTimeout(() => mapInstance.invalidateSize(), 180);
   return true;

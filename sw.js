@@ -20,13 +20,14 @@
  * - Cleaning outdated cache versions automatically on activation.
  */
 
-const CACHE_NAME = 'braga-mobility-v18';
+const CACHE_NAME = 'braga-mobility-v19';
 
 const PRECACHE_URLS = [
   '/',
   '/index.html',
   '/manifest.json',
   '/public/data/alerts.json',
+  '/public/data/map-zones.json',
   '/public/css/enhancements.css',
   '/public/css/app-shell.css',
   '/public/Braga_em_Fotos_018.jpg',

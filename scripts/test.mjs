@@ -500,6 +500,44 @@ function testUtilities() {
 }
 
 /**
+ * Verifies exact Braga EUB paid surface parking streets and pedestrian zone geometry dataset.
+ *
+ * @returns {void}
+ */
+function testMapZonesData() {
+  const zonesPath = path.join(rootDir, 'public', 'data', 'map-zones.json');
+  assert.ok(fs.existsSync(zonesPath), 'Missing public/data/map-zones.json');
+  const data = JSON.parse(fs.readFileSync(zonesPath, 'utf8'));
+
+  assert.equal(data.eubPaidStreets.length, 53, 'Expected all 53 official EUB paid streets');
+  assert.ok(data.pedestrianPerimeter.length >= 25, 'Expected detailed pedestrian perimeter polygon');
+  assert.ok(data.pedestrianAreas.length >= 12, 'Expected pedestrian plaza polygons');
+  assert.ok(data.pedestrianStreets.length >= 20, 'Expected pedestrian street polylines');
+
+  const checkCoord = ([lat, lon], label) => {
+    assert.ok(
+      Number.isFinite(lat) && Number.isFinite(lon) && lat > 41.53 && lat < 41.57 && lon > -8.45 && lon < -8.39,
+      `Coordinate out of Braga center bounds for ${label}: [${lat}, ${lon}]`
+    );
+  };
+
+  data.eubPaidStreets.forEach((street) => {
+    assert.ok(typeof street.name === 'string' && street.name.length > 0);
+    assert.ok(Array.isArray(street.coords) && street.coords.length >= 2);
+    street.coords.forEach((c) => checkCoord(c, street.name));
+  });
+  data.pedestrianPerimeter.forEach((c) => checkCoord(c, 'pedestrianPerimeter'));
+  data.pedestrianAreas.forEach((area) => {
+    assert.ok(Array.isArray(area.coords) && area.coords.length >= 3);
+    area.coords.forEach((c) => checkCoord(c, area.name));
+  });
+  data.pedestrianStreets.forEach((street) => {
+    assert.ok(Array.isArray(street.coords) && street.coords.length >= 2);
+    street.coords.forEach((c) => checkCoord(c, street.name));
+  });
+}
+
+/**
  * Runs all read-only verification checks and reports results.
  *
  * @returns {void}
@@ -513,6 +551,7 @@ function runAllTests() {
   testPwaCompliance(html);
   testTubMobilityService();
   testUtilities();
+  testMapZonesData();
   console.info('All Braga Mobility read-only verification tests passed.');
 }
 
