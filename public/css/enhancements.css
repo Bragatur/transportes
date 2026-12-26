@@ -459,7 +459,19 @@
   font-size: 0.78rem;
 }
 
-/* Sanctuaries Funicular Info Box */
+/* Sanctuaries Funicular Info Box & Dynamic Stop Hint */
+.sanctuaries-live-dest-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sanctuaries-live-stop-hint {
+  font-size: 0.72rem;
+  color: #94a3b8;
+  font-weight: 500;
+}
+
 .sanctuaries-funicular-box {
   margin-top: 10px;
   margin-bottom: 12px;

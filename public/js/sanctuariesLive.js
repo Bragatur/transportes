@@ -1,12 +1,19 @@
 /**
- * Feature: Live TUB Departures for Bom Jesus (Line 2) & Sameiro (Line 88)
+ * Feature: Dynamic Live TUB Departures for Bom Jesus & Sameiro (Weekday & Weekend Aware)
  *
- * Embeds a compact, real-time departure widget inside the "Bom Jesus & Sameiro"
- * accordion (`#sanctuaries-accordion`) displaying the next upcoming TUB buses
- * departing from Central I (Av. Central) on Line 2 (Bom Jesus) and Line 88 (Sameiro).
+ * Embeds a real-time departure widget inside the "Bom Jesus & Sameiro" accordion
+ * (`#sanctuaries-accordion`) that automatically adapts to Braga's weekday vs.
+ * weekend/holiday TUB network (e.g., Line 88 on weekdays vs. Line 23 on Saturdays,
+ * Sundays, and holidays for Sameiro; Line 2 for Bom Jesus):
+ *
+ * - Outbound ("Ida"): queries `/api/tub/plan` from Braga City Center (Praça da República /
+ *   Av. Central) to Bom Jesus and to Sameiro so it always picks whichever TUB line is
+ *   operating today and shows the exact boarding stop (Central I, Raio, Norton Matos, etc.).
+ * - Return ("Volta"): queries unfiltered `/api/tub/departures` directly at the Bom Jesus
+ *   and Sameiro stops so the real active return line badge (`2`, `88`, `23`, etc.) is shown
+ *   without ever hardcoding a weekday-only line.
  *
  * Security & Resilience:
- * - Reuses `fetchTubDepartures` from `./tubApiClient.js` with request cancellation.
  * - Renders all API strings strictly via `textContent` and DOM nodes (never `innerHTML`).
  * - Throttles refreshes (25s cache) and gracefully handles offline/error states.
  */
@@ -14,17 +21,30 @@
 import { APP_CONFIG } from './config.js';
 import { logCall } from './logger.js';
 import { TRANSLATIONS } from './translations.js';
-import { fetchTubDepartures } from './tubApiClient.js';
+import { fetchTubDepartures, planTubBusRoute } from './tubApiClient.js';
 import { formatCountdownLabel } from './tubLive.js';
 
-const SANCTUARY_LINES_OUTBOUND = [
-  { line: '2', stopId: 'pt-Transportes-Urbanos-de-Braga_146', destKey: 'sanctuariesLine2Dest', color: '#e2b866' },
-  { line: '88', stopId: 'pt-Transportes-Urbanos-de-Braga_146', destKey: 'sanctuariesLine88Dest', color: '#38bdf8' }
-];
+const BRAGA_CENTER_COORD = '41.551250,-8.422700';
+const BOM_JESUS_STOP_ID = 'pt-Transportes-Urbanos-de-Braga_1';
+const SAMEIRO_STOP_ID = 'pt-Transportes-Urbanos-de-Braga_1051';
 
-const SANCTUARY_LINES_RETURN = [
-  { line: '2', stopId: 'pt-Transportes-Urbanos-de-Braga_1', destKey: 'sanctuariesReturnLine2Dest', color: '#e2b866' },
-  { line: '88', stopId: 'pt-Transportes-Urbanos-de-Braga_1051', destKey: 'sanctuariesReturnLine88Dest', color: '#38bdf8' }
+const SANCTUARY_TARGETS = [
+  {
+    key: 'bom-jesus',
+    stopId: BOM_JESUS_STOP_ID,
+    outDestKey: 'sanctuariesLine2Dest',
+    retDestKey: 'sanctuariesReturnLine2Dest',
+    fallbackLine: '2',
+    tone: 'gold'
+  },
+  {
+    key: 'sameiro',
+    stopId: SAMEIRO_STOP_ID,
+    outDestKey: 'sanctuariesLine88Dest',
+    retDestKey: 'sanctuariesReturnLine88Dest',
+    fallbackLine: '88/23',
+    tone: 'sky'
+  }
 ];
 
 const CACHE_TTL_MS = 25000;
@@ -99,32 +119,45 @@ function renderRows(rows) {
 
   const dict = getDict();
 
-  rows.forEach(({ line, destKey, departures }) => {
+  rows.forEach(({ destKey, fallbackLine, tone, boardingStop, departures }) => {
     const row = document.createElement('div');
     row.className = 'sanctuaries-live-row';
+
+    const validDepartures = Array.isArray(departures)
+      ? departures.filter((item) => !item.cancelled).slice(0, 3)
+      : [];
+
+    const primaryLine = validDepartures[0]?.line || fallbackLine;
 
     const left = document.createElement('div');
     left.className = 'sanctuaries-live-line-info';
 
     const badge = document.createElement('span');
-    badge.className = line === '2'
+    badge.className = tone === 'gold'
       ? 'sanctuaries-line-badge sanctuaries-line-badge--gold'
       : 'sanctuaries-line-badge sanctuaries-line-badge--sky';
-    badge.textContent = line;
+    badge.textContent = primaryLine;
+
+    const destWrap = document.createElement('div');
+    destWrap.className = 'sanctuaries-live-dest-wrap';
 
     const dest = document.createElement('span');
     dest.className = 'sanctuaries-live-dest';
-    dest.textContent = dict[destKey] || `Linha ${line}`;
+    dest.textContent = dict[destKey] || `Linha ${primaryLine}`;
+    destWrap.appendChild(dest);
+
+    if (boardingStop) {
+      const stopHint = document.createElement('span');
+      stopHint.className = 'sanctuaries-live-stop-hint';
+      stopHint.textContent = boardingStop;
+      destWrap.appendChild(stopHint);
+    }
 
     left.appendChild(badge);
-    left.appendChild(dest);
+    left.appendChild(destWrap);
 
     const timesWrap = document.createElement('div');
     timesWrap.className = 'sanctuaries-live-times';
-
-    const validDepartures = Array.isArray(departures)
-      ? departures.filter((item) => !item.cancelled).slice(0, 3)
-      : [];
 
     if (validDepartures.length === 0) {
       const noneEl = document.createElement('span');
@@ -139,8 +172,8 @@ function renderRows(rows) {
           : 'sanctuaries-time-chip';
 
         const countdown = document.createElement('strong');
-        countdown.textContent = formatCountdownLabel(dep.minutesUntil, dict);
-
+        const lineTag = dep.line && dep.line !== primaryLine ? `L${dep.line} · ` : '';
+        countdown.textContent = `${lineTag}${formatCountdownLabel(dep.minutesUntil, dict)}`;
         slot.appendChild(countdown);
 
         if (dep.departureTime) {
@@ -161,8 +194,48 @@ function renderRows(rows) {
 }
 
 /**
- * Fetches live/scheduled departures for Lines 2 and 88 in the active direction
- * (outbound from Av. Central or return from Bom Jesus & Sameiro).
+ * Extracts upcoming bus departures from a `/api/tub/plan` response for outbound sanctuary trips.
+ *
+ * @param {object} planPayload - Response from `planTubBusRoute`.
+ * @returns {{ boardingStop: string, departures: Array<object> }} Normalized departures list.
+ */
+function extractOutboundFromPlan(planPayload) {
+  const itineraries = Array.isArray(planPayload?.itineraries) ? planPayload.itineraries : [];
+  const departures = [];
+  const seen = new Set();
+  let boardingStop = '';
+
+  for (const it of itineraries) {
+    if (it.cancelled) continue;
+    const busLeg = Array.isArray(it.legs) ? it.legs.find((l) => l.mode === 'BUS') : null;
+    if (!busLeg) continue;
+
+    const depClock = busLeg.startTime || it.startTime || '';
+    const line = String(busLeg.line || '').trim();
+    const key = `${line}|${depClock}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+
+    if (!boardingStop && busLeg.fromName) {
+      boardingStop = busLeg.fromName;
+    }
+
+    departures.push({
+      line,
+      departureTime: depClock,
+      minutesUntil: it.minutesUntilStart,
+      cancelled: Boolean(busLeg.cancelled)
+    });
+
+    if (departures.length >= 3) break;
+  }
+
+  return { boardingStop, departures };
+}
+
+/**
+ * Fetches live/scheduled departures for Bom Jesus and Sameiro in the active direction,
+ * dynamically adapting to weekday vs. weekend/holiday TUB lines (e.g., Line 88 vs Line 23).
  *
  * @param {boolean} [force=false] - Bypass the 25-second cache window.
  * @returns {Promise<void>}
@@ -200,21 +273,40 @@ export async function loadSanctuariesLive(force = false) {
     renderStatus('fa-solid fa-spinner fa-spin', dict.sanctuariesLiveLoading, false);
   }
 
-  const targetLines = activeDirection === 'return' ? SANCTUARY_LINES_RETURN : SANCTUARY_LINES_OUTBOUND;
+  const isReturn = activeDirection === 'return';
 
   try {
     const responses = await Promise.all(
-      targetLines.map(async (entry) => {
-        const payload = await fetchTubDepartures({
-          stopId: entry.stopId,
-          line: entry.line,
-          limit: 3,
+      SANCTUARY_TARGETS.map(async (target) => {
+        if (isReturn) {
+          // Unfiltered departures at the sanctuary stop automatically reflect today's active line (e.g. L2, L88, or L23)
+          const payload = await fetchTubDepartures({
+            stopId: target.stopId,
+            limit: 6,
+            signal
+          });
+          return {
+            destKey: target.retDestKey,
+            fallbackLine: target.fallbackLine,
+            tone: target.tone,
+            boardingStop: payload?.stopName || '',
+            departures: Array.isArray(payload?.departures) ? payload.departures : []
+          };
+        }
+
+        // Outbound from City Center: plan dynamically so weekends/holidays pick Line 23 and weekdays pick Line 88
+        const planPayload = await planTubBusRoute({
+          from: BRAGA_CENTER_COORD,
+          to: target.stopId,
           signal
         });
+        const { boardingStop, departures } = extractOutboundFromPlan(planPayload);
         return {
-          line: entry.line,
-          destKey: entry.destKey,
-          departures: Array.isArray(payload?.departures) ? payload.departures : []
+          destKey: target.outDestKey,
+          fallbackLine: target.fallbackLine,
+          tone: target.tone,
+          boardingStop,
+          departures
         };
       })
     );
@@ -233,7 +325,7 @@ export async function loadSanctuariesLive(force = false) {
 }
 
 /**
- * Initializes the live Line 2 & Line 88 widget inside `#sanctuaries-accordion`.
+ * Initializes the live Bom Jesus & Sameiro widget inside `#sanctuaries-accordion`.
  *
  * @param {object} [options] - Integration callbacks.
  * @param {() => void} [options.onOpenTubLive] - Opens the full TUB Live accordion in "Na Cidade".

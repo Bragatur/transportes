@@ -27,7 +27,7 @@ const MAP_POINTS = {
     { id: 'pt-Transportes-Urbanos-de-Braga_17', name: 'Nova Estação I (CP)', lat: 41.54925, lon: -8.43485, infoKey: 'tubSpotTrain' },
     { id: 'pt-Transportes-Urbanos-de-Braga_1975', name: 'Norton Matos (CCTB)', lat: 41.55526, lon: -8.42485, infoKey: 'tubSpotBusTerminal' },
     { id: 'pt-Transportes-Urbanos-de-Braga_1', name: 'Bom Jesus (Linha 2)', lat: 41.5546, lon: -8.3775, infoKey: 'tubSpotBomJesus' },
-    { id: 'pt-Transportes-Urbanos-de-Braga_1051', name: 'Santuário Sameiro (Linha 88)', lat: 41.54026, lon: -8.36829, infoKey: 'tubSpotSameiro' },
+    { id: 'pt-Transportes-Urbanos-de-Braga_1051', name: 'Santuário Sameiro (L88 / L23)', lat: 41.54026, lon: -8.36829, infoKey: 'tubSpotSameiro' },
     { id: 'pt-Transportes-Urbanos-de-Braga_370', name: 'Universidade do Minho', lat: 41.55758, lon: -8.39757, infoKey: 'tubSpotUminho' },
     { id: 'pt-Transportes-Urbanos-de-Braga_2029', name: 'Hospital de Braga', lat: 41.5688, lon: -8.40166, infoKey: 'tubSpotHospital' },
     { id: 'pt-Transportes-Urbanos-de-Braga_2117', name: 'Estádio Municipal (Pedreira)', lat: 41.5623, lon: -8.4314, infoKey: 'tubSpotStadium' }
