@@ -17,34 +17,28 @@ import { TRANSLATIONS } from './translations.js';
 import { fetchTubDepartures } from './tubApiClient.js';
 import { formatCountdownLabel } from './tubLive.js';
 
-const SANCTUARY_LINES = [
-  { line: '2', destKey: 'sanctuariesLine2Dest', color: '#e2b866' },
-  { line: '88', destKey: 'sanctuariesLine88Dest', color: '#38bdf8' }
+const SANCTUARY_LINES_OUTBOUND = [
+  { line: '2', stopId: 'pt-Transportes-Urbanos-de-Braga_146', destKey: 'sanctuariesLine2Dest', color: '#e2b866' },
+  { line: '88', stopId: 'pt-Transportes-Urbanos-de-Braga_146', destKey: 'sanctuariesLine88Dest', color: '#38bdf8' }
+];
+
+const SANCTUARY_LINES_RETURN = [
+  { line: '2', stopId: 'pt-Transportes-Urbanos-de-Braga_1', destKey: 'sanctuariesReturnLine2Dest', color: '#e2b866' },
+  { line: '88', stopId: 'pt-Transportes-Urbanos-de-Braga_1051', destKey: 'sanctuariesReturnLine88Dest', color: '#38bdf8' }
 ];
 
 const CACHE_TTL_MS = 25000;
 
+let activeDirection = 'outbound';
 let activeController = null;
-let lastFetchedAt = 0;
-let lastResults = null;
+const cacheByDir = new Map();
 let openTubLiveCallback = null;
 
-/**
- * Returns the active translation dictionary based on `<html lang>`.
- *
- * @returns {Record<string, string>} Current language dictionary.
- */
 function getDict() {
   const lang = (document.documentElement.lang || APP_CONFIG.defaultLang).slice(0, 2);
   return TRANSLATIONS[lang] || TRANSLATIONS[APP_CONFIG.defaultLang];
 }
 
-/**
- * Clears all child nodes from an element safely.
- *
- * @param {HTMLElement | null} el - Target container.
- * @returns {void}
- */
 function clearNode(el) {
   if (!el) return;
   while (el.firstChild) {
@@ -52,14 +46,6 @@ function clearNode(el) {
   }
 }
 
-/**
- * Renders a plain-text status banner inside `#sanctuaries-live-rows`.
- *
- * @param {string} iconClass - Font Awesome icon classes.
- * @param {string} message - Plain text message.
- * @param {boolean} [isError=false] - Whether to apply subtle error tone.
- * @returns {void}
- */
 function renderStatus(iconClass, message, isError = false) {
   const container = document.getElementById('sanctuaries-live-rows');
   if (!container) return;
@@ -82,12 +68,30 @@ function renderStatus(iconClass, message, isError = false) {
   container.appendChild(status);
 }
 
-/**
- * Renders Line 2 and Line 88 departure rows using strictly safe DOM nodes.
- *
- * @param {Array<{ line: string, destKey: string, departures: Array<object> }>} rows - Fetched line departure lists.
- * @returns {void}
- */
+function updateDirectionHeader() {
+  const dict = getDict();
+  const titleEl = document.getElementById('sanctuaries-live-title');
+  const fromEl = document.getElementById('sanctuaries-live-from');
+  const outBtn = document.getElementById('sanctuaries-dir-outbound');
+  const retBtn = document.getElementById('sanctuaries-dir-return');
+
+  const isReturn = activeDirection === 'return';
+  if (titleEl) {
+    titleEl.textContent = isReturn ? dict.sanctuariesLiveTitleReturn : dict.sanctuariesLiveTitle;
+  }
+  if (fromEl) {
+    fromEl.textContent = isReturn ? dict.sanctuariesLiveFromReturn : dict.sanctuariesLiveFrom;
+  }
+  if (outBtn) {
+    outBtn.classList.toggle('is-active', !isReturn);
+    outBtn.setAttribute('aria-pressed', String(!isReturn));
+  }
+  if (retBtn) {
+    retBtn.classList.toggle('is-active', isReturn);
+    retBtn.setAttribute('aria-pressed', String(isReturn));
+  }
+}
+
 function renderRows(rows) {
   const container = document.getElementById('sanctuaries-live-rows');
   if (!container) return;
@@ -157,16 +161,18 @@ function renderRows(rows) {
 }
 
 /**
- * Fetches live/scheduled departures for Lines 2 and 88 from Av. Central (Central I).
+ * Fetches live/scheduled departures for Lines 2 and 88 in the active direction
+ * (outbound from Av. Central or return from Bom Jesus & Sameiro).
  *
  * @param {boolean} [force=false] - Bypass the 25-second cache window.
  * @returns {Promise<void>}
  */
 export async function loadSanctuariesLive(force = false) {
-  logCall('loadSanctuariesLive', { force });
+  logCall('loadSanctuariesLive', { direction: activeDirection, force });
   const container = document.getElementById('sanctuaries-live-rows');
   if (!container) return;
 
+  updateDirectionHeader();
   const dict = getDict();
 
   if (typeof navigator !== 'undefined' && navigator.onLine === false) {
@@ -174,9 +180,10 @@ export async function loadSanctuariesLive(force = false) {
     return;
   }
 
+  const cached = cacheByDir.get(activeDirection);
   const now = Date.now();
-  if (!force && lastResults && now - lastFetchedAt < CACHE_TTL_MS) {
-    renderRows(lastResults);
+  if (!force && cached && now - cached.fetchedAt < CACHE_TTL_MS) {
+    renderRows(cached.rows);
     return;
   }
 
@@ -189,16 +196,17 @@ export async function loadSanctuariesLive(force = false) {
   const refreshBtn = document.getElementById('sanctuaries-live-refresh');
   if (refreshBtn) refreshBtn.classList.add('is-spinning');
 
-  if (!lastResults) {
+  if (!cached) {
     renderStatus('fa-solid fa-spinner fa-spin', dict.sanctuariesLiveLoading, false);
   }
 
+  const targetLines = activeDirection === 'return' ? SANCTUARY_LINES_RETURN : SANCTUARY_LINES_OUTBOUND;
+
   try {
-    const stopId = APP_CONFIG.tubLive.defaultStopId;
     const responses = await Promise.all(
-      SANCTUARY_LINES.map(async (entry) => {
+      targetLines.map(async (entry) => {
         const payload = await fetchTubDepartures({
-          stopId,
+          stopId: entry.stopId,
           line: entry.line,
           limit: 3,
           signal
@@ -213,8 +221,7 @@ export async function loadSanctuariesLive(force = false) {
 
     if (signal.aborted) return;
 
-    lastResults = responses;
-    lastFetchedAt = Date.now();
+    cacheByDir.set(activeDirection, { rows: responses, fetchedAt: Date.now() });
     renderRows(responses);
   } catch (error) {
     if (error?.name === 'AbortError') return;
@@ -239,12 +246,28 @@ export function initSanctuariesLive({ onOpenTubLive } = {}) {
   const accordion = document.getElementById('sanctuaries-accordion');
   const refreshBtn = document.getElementById('sanctuaries-live-refresh');
   const openTubBtn = document.getElementById('sanctuaries-live-open-tub');
+  const outBtn = document.getElementById('sanctuaries-dir-outbound');
+  const retBtn = document.getElementById('sanctuaries-dir-return');
 
   if (accordion) {
     accordion.addEventListener('toggle', () => {
       if (accordion.open) {
         loadSanctuariesLive(false);
       }
+    });
+  }
+
+  if (outBtn) {
+    outBtn.addEventListener('click', () => {
+      activeDirection = 'outbound';
+      loadSanctuariesLive(false);
+    });
+  }
+
+  if (retBtn) {
+    retBtn.addEventListener('click', () => {
+      activeDirection = 'return';
+      loadSanctuariesLive(false);
     });
   }
 
@@ -264,8 +287,10 @@ export function initSanctuariesLive({ onOpenTubLive } = {}) {
 
   if (typeof window !== 'undefined') {
     window.addEventListener('braga:langchange', () => {
-      if (lastResults) {
-        renderRows(lastResults);
+      updateDirectionHeader();
+      const cached = cacheByDir.get(activeDirection);
+      if (cached) {
+        renderRows(cached.rows);
       }
     });
   }

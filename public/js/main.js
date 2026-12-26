@@ -20,8 +20,12 @@ import { initSearch, applyServiceSearch, clearServiceSearch } from './search.js'
 import { initPrivacyModal } from './privacyModal.js';
 import { initGuideModal } from './guideModal.js';
 import { initParkingModal } from './parkingModal.js';
-import { initTubLive, activateTubLive, deactivateTubLive } from './tubLive.js';
+import { initTubLive, activateTubLive, deactivateTubLive, openTubLiveInCity } from './tubLive.js';
 import { initSanctuariesLive, loadSanctuariesLive } from './sanctuariesLive.js';
+import { initTrainsAndArrival, loadCpTrainsLive } from './trainsLive.js';
+import { initBragaMap, ensureBragaMap, showRouteOnBragaMap } from './bragaMap.js';
+import { initNearbyMe } from './nearbyMe.js';
+import { initMobilityAlerts } from './mobilityAlerts.js';
 import { initHomeSearch, clearHomeSearch } from './homeSearch.js';
 import { initPwa } from './pwa.js';
 import { initLoader } from './loader.js';
@@ -69,6 +73,8 @@ export function bootstrapApp() {
       }
       if (accordionId === 'tub-live-accordion') activateTubLive();
       if (accordionId === 'sanctuaries-accordion') loadSanctuariesLive(false);
+      if (accordionId === 'trains-accordion') loadCpTrainsLive(false);
+      if (accordionId === 'braga-map-accordion') ensureBragaMap();
       return;
     }
     showSection(sectionId, true);
@@ -87,6 +93,9 @@ export function bootstrapApp() {
   initTubLive({
     onNavigateToCity: () => {
       showSection('around', true);
+    },
+    onShowMap: (itinerary) => {
+      showRouteOnBragaMap(itinerary);
     }
   });
 
@@ -95,6 +104,31 @@ export function bootstrapApp() {
       navigateAndOpenAccordion('around', 'tub-live-accordion');
     }
   });
+
+  initTrainsAndArrival({
+    onOpenTubStop: (stopId, stopName) => {
+      openTubLiveInCity({ stopId, stopName, tab: 'stops' });
+    }
+  });
+
+  initBragaMap({
+    onSelectTubStop: (stopId, stopName) => {
+      openTubLiveInCity({ stopId, stopName, tab: 'stops' });
+    }
+  });
+
+  initNearbyMe({
+    onOpenTubStop: (stopId, stopName) => {
+      clearHomeSearch(false);
+      openTubLiveInCity({ stopId, stopName, tab: 'stops' });
+    },
+    onOpenParking: () => {
+      clearHomeSearch(false);
+      showSection('parking', true);
+    }
+  });
+
+  initMobilityAlerts();
 
   initHomeSearch({
     onNavigateToSection: (sectionId, accordionId) => {
@@ -138,6 +172,14 @@ export function bootstrapApp() {
     });
   }
 
+  const quickMapBtn = document.getElementById('quick-btn-map');
+  if (quickMapBtn) {
+    quickMapBtn.addEventListener('click', () => {
+      clearHomeSearch(false);
+      navigateAndOpenAccordion('around', 'braga-map-accordion');
+    });
+  }
+
   initNavigation({
     onViewChanged: (viewId) => {
       if (viewId === 'home') {
@@ -159,6 +201,12 @@ export function bootstrapApp() {
           }
           if (targetAccId === 'sanctuaries-accordion') {
             loadSanctuariesLive(false);
+          }
+          if (targetAccId === 'trains-accordion') {
+            loadCpTrainsLive(false);
+          }
+          if (targetAccId === 'braga-map-accordion') {
+            ensureBragaMap();
           }
         }
 

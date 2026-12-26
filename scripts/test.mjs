@@ -35,13 +35,15 @@ import {
   isValidTubTripId,
   isValidLineFilter,
   isValidPlanPlace,
+  isValidPlanTime,
   isWithinBragaBounds,
   computeDistanceMeters,
   normalizeDeparture,
   normalizeItinerary,
   normalizeSearchText as normalizeTubSearchText,
   resolveApiBaseUrl,
-  getFeaturedStops
+  getFeaturedStops,
+  getMobilityAlerts
 } from '../server/tubMobilityService.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -473,6 +475,18 @@ function testUtilities() {
   assert.equal(isFreeSurfaceParkingDay(new Date(2026, 5, 24)), true); // São João (Wed)
   assert.equal(isFreeSurfaceParkingDay(new Date(2026, 11, 20)), true); // Sunday
   assert.equal(isFreeSurfaceParkingDay(new Date(2026, 11, 16)), false); // Regular Wednesday
+
+  // Departure time validator & Braga civic event alerts
+  assert.equal(isValidPlanTime(''), true);
+  assert.equal(isValidPlanTime('09:30'), true);
+  assert.equal(isValidPlanTime('2026-06-24T09:30:00Z'), true);
+  assert.equal(isValidPlanTime('25:99'), false);
+  assert.equal(isValidPlanTime('not-a-time'), false);
+
+  const saoJoaoAlerts = getMobilityAlerts(new Date(2026, 5, 24, 12, 0));
+  assert.ok(saoJoaoAlerts.alerts.some((a) => a.id === 'sao-joao-braga'), 'São João alert must activate on June 24');
+  const normalDayAlerts = getMobilityAlerts(new Date(2026, 1, 10, 12, 0));
+  assert.equal(normalDayAlerts.alerts.length, 0);
 }
 
 /**

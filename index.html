@@ -24,6 +24,13 @@
   <!-- Font Awesome -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" />
 
+  <!-- Leaflet Interactive Map -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="" defer></script>
+
+  <!-- Tourist Mobility Enhancements Stylesheet -->
+  <link rel="stylesheet" href="/public/css/enhancements.css" />
+
   <style>
     :root {
       /* Paleta institucional inspirada no granito escuro e na luz dourada de Braga */
@@ -3491,6 +3498,17 @@
           <!-- Palco de Navegação com Transição Suave -->
           <div id="view-stage">
 
+            <!-- Banner de Avisos de Mobilidade em Tempo Real (Eventos / Cortes de Rua) -->
+            <div id="mobility-alerts-banner" class="mobility-alerts-banner" role="status" aria-live="polite">
+              <div class="mobility-alerts-content">
+                <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+                <span id="mobility-alerts-text"></span>
+              </div>
+              <button type="button" id="mobility-alerts-dismiss" class="mobility-alerts-dismiss" aria-label="Fechar aviso">
+                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+              </button>
+            </div>
+
             <!-- MENU INICIAL -->
             <div id="home-menu" class="home-menu-wrap">
               <!-- Pesquisa global instantânea (Viajar para Braga + Na Cidade + Estacionamento) -->
@@ -3535,6 +3553,14 @@
               <div class="home-quick-wrap">
                 <span class="home-quick-title" id="home-quick-title">Acesso rápido</span>
                 <div class="home-quick-grid">
+                  <button type="button" id="quick-btn-nearby" class="home-quick-btn">
+                    <span class="home-quick-icon icon-wrapper tone-sky"><i class="fa-solid fa-location-crosshairs" aria-hidden="true"></i></span>
+                    <span class="home-quick-body">
+                      <span class="home-quick-label" id="quick-nearby-label">Perto de mim</span>
+                      <span class="home-quick-sub" id="quick-nearby-sub">TUB, parque e centro por GPS</span>
+                    </span>
+                  </button>
+
                   <button type="button" id="quick-btn-tub" class="home-quick-btn">
                     <span class="home-quick-icon icon-wrapper tone-gold"><i class="fa-solid fa-clock" aria-hidden="true"></i></span>
                     <span class="home-quick-body">
@@ -3566,6 +3592,28 @@
                       <span class="home-quick-sub" id="quick-airport-sub">GetBus, comboio e carro</span>
                     </span>
                   </button>
+
+                  <button type="button" id="quick-btn-map" class="home-quick-btn">
+                    <span class="home-quick-icon icon-wrapper tone-gold"><i class="fa-solid fa-map" aria-hidden="true"></i></span>
+                    <span class="home-quick-body">
+                      <span class="home-quick-label" id="quick-map-label">Mapa de Braga</span>
+                      <span class="home-quick-sub" id="quick-map-sub">Paragens TUB, parques e centro</span>
+                    </span>
+                  </button>
+                </div>
+
+                <!-- Painel GPS instantâneo "Perto de Mim" -->
+                <div id="nearby-me-panel" class="nearby-me-panel is-hidden" role="region" aria-live="polite">
+                  <div class="nearby-me-header">
+                    <span class="nearby-me-title">
+                      <i class="fa-solid fa-location-crosshairs" aria-hidden="true"></i>
+                      <span id="nearby-me-title">Perto da sua localização</span>
+                    </span>
+                    <button type="button" id="nearby-me-close" class="nearby-me-close" aria-label="Fechar">
+                      <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                    </button>
+                  </div>
+                  <div id="nearby-me-body"></div>
                 </div>
               </div>
             </div>
@@ -3620,7 +3668,7 @@
             <section id="section-arrive" aria-labelledby="tab-arrive-label" style="display: none; width: 100%;">
               <div class="accordion-group">
 
-                <details class="service-accordion">
+                <details class="service-accordion" id="trains-accordion">
                   <summary class="section-title">
                     <span class="summary-left-wrap">
                       <span class="summary-left" id="train-heading"><i class="fas fa-train" aria-hidden="true"></i> Comboios &amp; Planeador</span>
@@ -3628,6 +3676,25 @@
                     </span>
                   </summary>
                   <div class="accordion-content">
+                    <!-- Partidas CP em tempo real (Porto <-> Braga) -->
+                    <div id="cp-trains-box" class="cp-trains-box">
+                      <div class="cp-trains-header">
+                        <span class="cp-trains-title">
+                          <i class="fa-solid fa-train" aria-hidden="true"></i>
+                          <span id="cp-trains-title">Próximos comboios CP (Porto ↔ Braga)</span>
+                        </span>
+                        <div class="cp-trains-controls">
+                          <button type="button" id="cp-dir-porto-braga" class="dir-pill-btn is-active" aria-pressed="true">Porto → Braga</button>
+                          <button type="button" id="cp-dir-braga-porto" class="dir-pill-btn" aria-pressed="false">Braga → Porto</button>
+                          <button type="button" id="cp-trains-refresh" class="tub-icon-btn" aria-label="Atualizar comboios CP" title="Atualizar comboios CP">
+                            <i class="fa-solid fa-rotate-right" aria-hidden="true"></i>
+                          </button>
+                        </div>
+                      </div>
+                      <div id="cp-trains-live-list" class="cp-trains-list" aria-live="polite"></div>
+                      <p id="cp-trains-hint" class="cp-trains-hint">Comboios Urbanos CP (~1h10 · ~3,55€) · Alfa Pendular / Intercidades até Lisboa.</p>
+                    </div>
+
                     <div class="card-grid">
                       <a class="card" id="link-cp" data-keywords="comboio comboios train trains trenes porto alfa pendular ferroviario rail cp" href="https://www.cp.pt/passageiros/pt" target="_blank" rel="noopener noreferrer">
                         <div class="logo-wrapper">
@@ -3907,18 +3974,28 @@
                       <span id="tip-plane">O Aeroporto do Porto (OPO) fica a cerca de 45 min de Braga, com ligação direta de autocarro (GetBus) ou comboio (CP).</span>
                     </p>
 
-                    <!-- Comparador rápido Aeroporto do Porto (OPO) <-> Braga -->
+                    <!-- Comparador rápido por Origem (OPO / Porto / Lisboa / Vigo) -->
                     <div class="airport-compare-wrap">
                       <div class="airport-compare-header">
                         <h3 class="airport-compare-title"><i class="fa-solid fa-route" aria-hidden="true"></i> <span id="airport-compare-title">Como ir do Aeroporto do Porto (OPO) para Braga</span></h3>
                         <span class="airport-compare-hint" id="airport-compare-hint">Comparação rápida das 3 opções principais</span>
                       </div>
-                      <div class="airport-compare-grid">
+
+                      <div class="origin-compare-tabs" role="tablist">
+                        <button type="button" id="origin-tab-opo" class="origin-compare-tab is-active" data-origin="opo" role="tab" aria-selected="true">Aeroporto OPO</button>
+                        <button type="button" id="origin-tab-porto" class="origin-compare-tab" data-origin="porto" role="tab" aria-selected="false">Porto</button>
+                        <button type="button" id="origin-tab-lisboa" class="origin-compare-tab" data-origin="lisboa" role="tab" aria-selected="false">Lisboa</button>
+                        <button type="button" id="origin-tab-vigo" class="origin-compare-tab" data-origin="vigo" role="tab" aria-selected="false">Vigo / Galiza</button>
+                      </div>
+
+                      <!-- Tab OPO -->
+                      <div class="airport-compare-grid origin-compare-panel" data-origin-panel="opo">
                         <a class="airport-compare-card" id="link-airport-getbus" href="https://www.getbus.eu/pt/" target="_blank" rel="noopener noreferrer">
                           <div class="airport-compare-top">
                             <span class="airport-compare-name"><i class="fa-solid fa-bus" aria-hidden="true"></i> <span id="airport-getbus-title">GetBus Direto</span></span>
                             <span class="airport-compare-time" id="airport-getbus-time">~50 min</span>
                           </div>
+                          <span class="airport-compare-meta" id="origin-opo-getbus-meta">~50 min · ~9€ · Último ~23h45</span>
                           <span class="airport-compare-desc" id="airport-getbus-desc">Autocarro direto do terminal até à Central de Camionagem (CCTB).</span>
                         </a>
 
@@ -3927,6 +4004,7 @@
                             <span class="airport-compare-name"><i class="fa-solid fa-train" aria-hidden="true"></i> <span id="airport-train-title">Metro + Comboio CP</span></span>
                             <span class="airport-compare-time" id="airport-train-time">~1h30</span>
                           </div>
+                          <span class="airport-compare-meta" id="origin-opo-cp-meta">~1h30 · ~5,80€ · Metro E + CP</span>
                           <span class="airport-compare-desc" id="airport-train-desc">Metro Linha E até Campanhã + comboio Urbano CP direto para Braga.</span>
                         </a>
 
@@ -3935,7 +4013,62 @@
                             <span class="airport-compare-name"><i class="fa-solid fa-car" aria-hidden="true"></i> <span id="airport-car-title">Carro / Táxi (A3)</span></span>
                             <span class="airport-compare-time" id="airport-car-time">~45 min</span>
                           </div>
+                          <span class="airport-compare-meta" id="origin-opo-car-meta">~45 min · A3 (~55 km) · Táxi ~70–85€</span>
                           <span class="airport-compare-desc" id="airport-car-desc">Ligação rápida pela autoestrada A3 (~55 km até ao centro).</span>
+                        </a>
+                      </div>
+
+                      <!-- Tab Porto -->
+                      <div class="airport-compare-grid origin-compare-panel is-hidden" data-origin-panel="porto">
+                        <a class="airport-compare-card" href="https://www.cp.pt/passageiros/pt" target="_blank" rel="noopener noreferrer">
+                          <div class="airport-compare-top">
+                            <span class="airport-compare-name"><i class="fa-solid fa-train" aria-hidden="true"></i> <span id="origin-porto-train-title">Comboio Urbano CP (São Bento / Campanhã)</span></span>
+                          </div>
+                          <span class="airport-compare-meta" id="origin-porto-train-meta">~1h10 · ~3,55€ · A cada 30–60 min · Último ~23h20</span>
+                          <span class="airport-compare-desc" id="origin-porto-train-desc">Ligação direta ao centro de Braga (10 min a pé da Sé).</span>
+                        </a>
+                        <a class="airport-compare-card" href="https://rede-expressos.pt/" target="_blank" rel="noopener noreferrer">
+                          <div class="airport-compare-top">
+                            <span class="airport-compare-name"><i class="fa-solid fa-bus" aria-hidden="true"></i> <span id="origin-porto-bus-title">Rede Expressos / FlixBus</span></span>
+                          </div>
+                          <span class="airport-compare-meta" id="origin-porto-bus-meta">~50 min · 4€–8€ · Direto à CCTB</span>
+                          <span class="airport-compare-desc" id="origin-porto-bus-desc">Autocarros frequentes do Terminal Intermodal de Campanhã.</span>
+                        </a>
+                      </div>
+
+                      <!-- Tab Lisboa -->
+                      <div class="airport-compare-grid origin-compare-panel is-hidden" data-origin-panel="lisboa">
+                        <a class="airport-compare-card" href="https://www.cp.pt/passageiros/pt" target="_blank" rel="noopener noreferrer">
+                          <div class="airport-compare-top">
+                            <span class="airport-compare-name"><i class="fa-solid fa-train" aria-hidden="true"></i> <span id="origin-lisboa-train-title">Alfa Pendular / Intercidades (CP)</span></span>
+                          </div>
+                          <span class="airport-compare-meta" id="origin-lisboa-train-meta">~3h30–3h50 · 28€–50€ · Direto ou via Porto</span>
+                          <span class="airport-compare-desc" id="origin-lisboa-train-desc">Comboios rápidos desde Lisboa Oriente / Santa Apolónia.</span>
+                        </a>
+                        <a class="airport-compare-card" href="https://rede-expressos.pt/" target="_blank" rel="noopener noreferrer">
+                          <div class="airport-compare-top">
+                            <span class="airport-compare-name"><i class="fa-solid fa-bus" aria-hidden="true"></i> <span id="origin-lisboa-bus-title">Rede Expressos / FlixBus</span></span>
+                          </div>
+                          <span class="airport-compare-meta" id="origin-lisboa-bus-meta">~4h30 · 10€–25€ · Sete Rios / Oriente</span>
+                          <span class="airport-compare-desc" id="origin-lisboa-bus-desc">Viagem económica direta até à Central de Camionagem de Braga.</span>
+                        </a>
+                      </div>
+
+                      <!-- Tab Vigo / Galiza -->
+                      <div class="airport-compare-grid origin-compare-panel is-hidden" data-origin-panel="vigo">
+                        <a class="airport-compare-card" href="https://www.flixbus.pt/" target="_blank" rel="noopener noreferrer">
+                          <div class="airport-compare-top">
+                            <span class="airport-compare-name"><i class="fa-solid fa-bus" aria-hidden="true"></i> <span id="origin-vigo-bus-title">FlixBus / Autna / Rede Expressos</span></span>
+                          </div>
+                          <span class="airport-compare-meta" id="origin-vigo-bus-meta">~1h15–1h40 · 8€–18€ · Direto pela A3</span>
+                          <span class="airport-compare-desc" id="origin-vigo-bus-desc">Ligação direta entre Vigo (Urzaiz / Estação) e a CCTB Braga.</span>
+                        </a>
+                        <a class="airport-compare-card" href="https://www.google.com/maps/dir/?api=1&origin=Vigo,+Spain&destination=Braga,+Portugal&travelmode=driving" target="_blank" rel="noopener noreferrer">
+                          <div class="airport-compare-top">
+                            <span class="airport-compare-name"><i class="fa-solid fa-car" aria-hidden="true"></i> <span id="origin-vigo-car-title">Automóvel (A3 / AP-9)</span></span>
+                          </div>
+                          <span class="airport-compare-meta" id="origin-vigo-car-meta">~1h10 · ~105 km · Atenção às portagens PT</span>
+                          <span class="airport-compare-desc" id="origin-vigo-car-desc">Acesso rápido pela fronteira de Valença/Tui; registe EasyToll na entrada.</span>
                         </a>
                       </div>
                     </div>
@@ -4018,6 +4151,47 @@
                         </div>
                         <i class="fa-solid fa-arrow-up-right-from-square card-ext-icon" aria-hidden="true"></i>
                       </a>
+                    </div>
+                  </div>
+                </details>
+
+                <!-- Acabei de chegar às Estações (Last Mile) -->
+                <details class="service-accordion" id="lastmile-accordion" data-search-keywords="cheguei estacao cp central camionagem cctb malas cacifos last mile">
+                  <summary class="section-title">
+                    <span class="summary-left-wrap">
+                      <span class="summary-left" id="lastmile-heading"><i class="fa-solid fa-suitcase-rolling" aria-hidden="true"></i> Acabei de chegar às Estações</span>
+                      <span class="accordion-count" aria-hidden="true">· 2</span>
+                    </span>
+                  </summary>
+                  <div class="accordion-content">
+                    <p class="section-tip">
+                      <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+                      <span id="tip-lastmile">Chegou de comboio ou autocarro com malas? Veja a distância real ao centro e os próximos TUB à porta.</span>
+                    </p>
+                    <div class="lastmile-grid">
+                      <div class="lastmile-card">
+                        <div class="lastmile-card-head">
+                          <i class="fa-solid fa-train" aria-hidden="true"></i>
+                          <span id="lastmile-cp-title">Estação de Comboios (CP)</span>
+                        </div>
+                        <p class="lastmile-card-meta" id="lastmile-cp-meta">10 min a pé plano até ao Arco da Porta Nova / Sé · Praça de táxis à porta · Cacifos próximos no centro.</p>
+                        <button type="button" id="lastmile-cp-tub-btn" class="lastmile-tub-btn">
+                          <i class="fa-solid fa-bus-simple" aria-hidden="true"></i>
+                          <span id="lastmile-cp-tub-label">Próximos TUB na Estação CP</span>
+                        </button>
+                      </div>
+
+                      <div class="lastmile-card">
+                        <div class="lastmile-card-head">
+                          <i class="fa-solid fa-bus" aria-hidden="true"></i>
+                          <span id="lastmile-cctb-title">Central de Camionagem (CCTB)</span>
+                        </div>
+                        <p class="lastmile-card-meta" id="lastmile-cctb-meta">6 min a pé até à Av. Central / Praça da República · GetBus, Rede Expressos, FlixBus e autocarros para o Gerês.</p>
+                        <button type="button" id="lastmile-cctb-tub-btn" class="lastmile-tub-btn">
+                          <i class="fa-solid fa-bus-simple" aria-hidden="true"></i>
+                          <span id="lastmile-cctb-tub-label">Próximos TUB na Central (CCTB)</span>
+                        </button>
+                      </div>
                     </div>
                   </div>
                 </details>
@@ -4187,6 +4361,12 @@
                               </div>
                             </div>
 
+                            <div class="tub-plan-time-row">
+                              <span id="tub-plan-time-label" class="tub-plan-time-label">Partida:</span>
+                              <button type="button" id="tub-plan-time-now" class="dir-pill-btn is-active" aria-pressed="true">Agora</button>
+                              <input type="time" id="tub-plan-time-input" class="tub-plan-time-input" aria-label="Hora de partida" />
+                            </div>
+
                             <button type="submit" id="tub-plan-submit" class="tub-plan-submit-btn">
                               <i class="fa-solid fa-bus-simple" aria-hidden="true"></i>
                               <span id="tub-plan-submit-label">Ver autocarro a apanhar</span>
@@ -4222,6 +4402,19 @@
                         </div>
                       </div>
 
+                      <!-- Guia rápido: Bilhetes TUB & Braga Card -->
+                      <div class="tub-tickets-box">
+                        <div class="tub-tickets-title">
+                          <i class="fa-solid fa-ticket" aria-hidden="true"></i>
+                          <span id="tub-tickets-title">Como pagar nos TUB &amp; Braga Card</span>
+                        </div>
+                        <ul class="tub-tickets-list">
+                          <li id="tub-tickets-board">Bilhete a bordo: ~1,65€ (dinheiro/moedas) · Válido para a viagem.</li>
+                          <li id="tub-tickets-app">App TUB / Cartão recarregável: tarifas mais baixas e transbordo.</li>
+                          <li id="tub-tickets-card">Braga Card: inclui viagens TUB, Elevador do Bom Jesus e museus (disponível no Posto de Turismo).</li>
+                        </ul>
+                      </div>
+
                       <div class="tub-widget-footer">
                         <span id="tub-source-note" class="tub-source-note">API Mobilidade · TUB Braga · Atualização 30s</span>
                         <a href="https://www.map.tub.pt/" target="_blank" rel="noopener noreferrer" class="tub-map-link">
@@ -4230,6 +4423,51 @@
                         </a>
                       </div>
                     </div>
+                  </div>
+                </details>
+
+                <!-- Mapa Interativo de Braga (Leaflet + OpenStreetMap) -->
+                <details class="service-accordion" id="braga-map-accordion" data-search-keywords="mapa map carte karte braga paragens tub parques estacionamento zona pedonal centro">
+                  <summary class="section-title">
+                    <span class="summary-left-wrap">
+                      <span class="summary-left" id="braga-map-heading"><i class="fa-solid fa-map-location-dot" aria-hidden="true"></i> Mapa Interativo de Braga</span>
+                    </span>
+                  </summary>
+                  <div class="accordion-content">
+                    <p class="section-tip">
+                      <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+                      <span id="tip-braga-map">Explore paragens TUB (clique para ver horários live), parques de estacionamento, pontos-chave e a zona pedonal do Centro Histórico.</span>
+                    </p>
+                    <div class="braga-map-toolbar">
+                      <div class="braga-map-layers">
+                        <button type="button" class="map-layer-chip is-active" data-layer="tub" aria-pressed="true">
+                          <i class="fa-solid fa-bus-simple" aria-hidden="true"></i>
+                          <span id="map-layer-tub-label">Paragens TUB</span>
+                        </button>
+                        <button type="button" class="map-layer-chip is-active" data-layer="spots" aria-pressed="true">
+                          <i class="fa-solid fa-landmark" aria-hidden="true"></i>
+                          <span id="map-layer-spots-label">Pontos-Chave</span>
+                        </button>
+                        <button type="button" class="map-layer-chip is-active" data-layer="parking" aria-pressed="true">
+                          <i class="fa-solid fa-square-parking" aria-hidden="true"></i>
+                          <span id="map-layer-parking-label">Estacionamento</span>
+                        </button>
+                        <button type="button" class="map-layer-chip is-active" data-layer="pedestrian" aria-pressed="true">
+                          <i class="fa-solid fa-person-walking" aria-hidden="true"></i>
+                          <span id="map-layer-pedestrian-label">Zona Pedonal</span>
+                        </button>
+                      </div>
+                      <button type="button" id="braga-map-locate-btn" class="braga-map-locate-btn">
+                        <i class="fa-solid fa-location-crosshairs" aria-hidden="true"></i>
+                        <span id="braga-map-locate-label">Onde estou</span>
+                      </button>
+                    </div>
+                    <div id="braga-map-status" class="braga-map-status" aria-live="polite"></div>
+                    <div id="braga-map-fallback" class="braga-map-fallback">
+                      <i class="fa-solid fa-wifi" aria-hidden="true"></i>
+                      <span id="braga-map-fallback-text">Mapa interativo requer ligação à internet. Use o Guia Rápido offline ou os contactos locais.</span>
+                    </div>
+                    <div id="braga-interactive-map" class="braga-interactive-map" aria-label="Mapa interativo de Braga"></div>
                   </div>
                 </details>
 
@@ -4335,6 +4573,10 @@
                           <i class="fa-solid fa-rotate-right" aria-hidden="true"></i>
                         </button>
                       </div>
+                      <div class="sanctuaries-dir-toggle" style="margin-bottom: 10px;">
+                        <button type="button" id="sanctuaries-dir-outbound" class="dir-pill-btn is-active" aria-pressed="true">Ida (Centro → Santuários)</button>
+                        <button type="button" id="sanctuaries-dir-return" class="dir-pill-btn" aria-pressed="false">Volta (Santuários → Centro)</button>
+                      </div>
                       <div id="sanctuaries-live-rows" class="sanctuaries-live-rows" aria-live="polite"></div>
                       <div class="sanctuaries-live-footer">
                         <button type="button" id="sanctuaries-live-open-tub" class="sanctuaries-open-tub-btn">
@@ -4342,6 +4584,11 @@
                           <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
                         </button>
                       </div>
+                    </div>
+
+                    <div class="sanctuaries-funicular-box">
+                      <strong id="sanctuaries-funicular-title">Elevador do Bom Jesus &amp; Dica Prática</strong>
+                      <span id="sanctuaries-funicular-desc">A Linha 2 termina na base do Elevador (~2€ ida / ~3€ ida e volta, a cada ~30 min). A Linha 88 continua até ao topo do Santuário do Sameiro (ou ~30 min a pé do Bom Jesus).</span>
                     </div>
 
                     <div class="card-grid">
@@ -4689,6 +4936,92 @@
                         </div>
                         <i class="fa-solid fa-arrow-up-right-from-square card-ext-icon" aria-hidden="true"></i>
                       </a>
+                    </div>
+                  </div>
+                </details>
+
+                <!-- Excursões de 1 Dia a partir de Braga (Day Trips) -->
+                <details class="service-accordion" id="daytrips-accordion" data-search-keywords="geres guimaraes ponte de lima viana do castelo porto excursoes day trips sair de braga minho">
+                  <summary class="section-title">
+                    <span class="summary-left-wrap">
+                      <span class="summary-left" id="daytrips-heading"><i class="fa-solid fa-compass" aria-hidden="true"></i> Excursões de 1 Dia (Sair de Braga)</span>
+                      <span class="accordion-count" aria-hidden="true">· 4</span>
+                    </span>
+                  </summary>
+                  <div class="accordion-content">
+                    <p class="section-tip">
+                      <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+                      <span id="tip-daytrips">Braga é a base ideal para explorar o Minho. Todas as ligações partem da Central de Camionagem (CCTB) ou da Estação CP.</span>
+                    </p>
+                    <div class="card-grid">
+                      <a class="card" data-keywords="geres peneda parque nacional cavado mobilidade autocarro" href="https://cavado.mobilidade.pt/" target="_blank" rel="noopener noreferrer">
+                        <div class="icon-wrapper tone-emerald"><i class="fa-solid fa-tree" aria-hidden="true"></i></div>
+                        <div class="card-body">
+                          <span class="card-text" id="label-daytrip-geres">Parque Nacional da Peneda-Gerês</span>
+                          <span class="card-subtitle" id="sub-daytrip-geres">Cávado Mobilidade (CCTB) · ~1h15 · Linhas para Vila do Gerês / Campo do Gerês</span>
+                        </div>
+                        <i class="fa-solid fa-arrow-up-right-from-square card-ext-icon" aria-hidden="true"></i>
+                      </a>
+
+                      <a class="card" data-keywords="guimaraes unesco ave mobilidade autocarro castelo" href="https://avemobilidade.pt/" target="_blank" rel="noopener noreferrer">
+                        <div class="icon-wrapper tone-gold"><i class="fa-solid fa-chess-rook" aria-hidden="true"></i></div>
+                        <div class="card-body">
+                          <span class="card-text" id="label-daytrip-guimaraes">Guimarães (Património UNESCO)</span>
+                          <span class="card-subtitle" id="sub-daytrip-guimaraes">AVE Mobilidade (CCTB) · ~35 min direto · Frequência regular</span>
+                        </div>
+                        <i class="fa-solid fa-arrow-up-right-from-square card-ext-icon" aria-hidden="true"></i>
+                      </a>
+
+                      <a class="card" data-keywords="ponte de lima viana do castelo rede expressos flixbus minho" href="https://rede-expressos.pt/" target="_blank" rel="noopener noreferrer">
+                        <div class="icon-wrapper tone-sky"><i class="fa-solid fa-water" aria-hidden="true"></i></div>
+                        <div class="card-body">
+                          <span class="card-text" id="label-daytrip-viana">Ponte de Lima &amp; Viana do Castelo</span>
+                          <span class="card-subtitle" id="sub-daytrip-viana">Rede Expressos / FlixBus (CCTB) · ~45–60 min</span>
+                        </div>
+                        <i class="fa-solid fa-arrow-up-right-from-square card-ext-icon" aria-hidden="true"></i>
+                      </a>
+
+                      <a class="card" data-keywords="porto sao bento comboio cp urbano day trip" href="https://www.cp.pt/passageiros/pt" target="_blank" rel="noopener noreferrer">
+                        <div class="icon-wrapper tone-amber"><i class="fa-solid fa-train" aria-hidden="true"></i></div>
+                        <div class="card-body">
+                          <span class="card-text" id="label-daytrip-porto">Porto (Centro Histórico)</span>
+                          <span class="card-subtitle" id="sub-daytrip-porto">Comboio Urbano CP · ~1h10 direto a São Bento · ~3,55€</span>
+                        </div>
+                        <i class="fa-solid fa-arrow-up-right-from-square card-ext-icon" aria-hidden="true"></i>
+                      </a>
+                    </div>
+                  </div>
+                </details>
+
+                <!-- Acessibilidade (PMR & Carrinhos de Bebé) -->
+                <details class="service-accordion" id="accessibility-accordion" data-search-keywords="acessibilidade pmr cadeira de rodas wheelchair carrinhos bebe stroller rampa elevador">
+                  <summary class="section-title">
+                    <span class="summary-left-wrap">
+                      <span class="summary-left" id="accessibility-heading"><i class="fa-solid fa-wheelchair" aria-hidden="true"></i> Acessibilidade (PMR &amp; Carrinhos)</span>
+                    </span>
+                  </summary>
+                  <div class="accordion-content">
+                    <p class="section-tip">
+                      <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+                      <span id="tip-accessibility">Informações práticas para visitantes com mobilidade reduzida ou carrinhos de bebé em Braga.</span>
+                    </p>
+                    <div class="acc-info-grid">
+                      <div class="acc-info-card">
+                        <h4><i class="fa-solid fa-person-walking" aria-hidden="true"></i> <span id="acc-center-title">Centro Histórico Pedonal</span></h4>
+                        <p id="acc-center-desc">Largamente plano em torno da Av. Central, Praça da República e Sé, mas com calçada portuguesa tradicional em algumas ruas.</p>
+                      </div>
+                      <div class="acc-info-card">
+                        <h4><i class="fa-solid fa-bus-simple" aria-hidden="true"></i> <span id="acc-tub-title">Autocarros TUB Acessíveis</span></h4>
+                        <p id="acc-tub-desc">A maioria da frota TUB dispõe de piso rebaixado, rampa elétrica e espaço reservado para cadeiras de rodas e carrinhos.</p>
+                      </div>
+                      <div class="acc-info-card">
+                        <h4><i class="fa-solid fa-cable-car" aria-hidden="true"></i> <span id="acc-bomjesus-title">Bom Jesus sem Escadórios</span></h4>
+                        <p id="acc-bomjesus-desc">Evite os 577 degraus usando a Linha 2 até à base + Elevador do Bom Jesus, ou a Linha 88 / carro / TVDE diretamente até ao adro superior.</p>
+                      </div>
+                      <div class="acc-info-card">
+                        <h4><i class="fa-solid fa-square-parking" aria-hidden="true"></i> <span id="acc-parking-title">Estacionamento PMR</span></h4>
+                        <p id="acc-parking-desc">Parques subterrâneos (Av. Central, Campo da Vinha, Município) têm elevadores diretos para a rua e lugares reservados PMR.</p>
+                      </div>
                     </div>
                   </div>
                 </details>

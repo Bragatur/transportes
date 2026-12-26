@@ -38,6 +38,10 @@ const QUICK_DESTINATIONS = [
   { placeParam: 'pt-Transportes-Urbanos-de-Braga_1051', name: 'Santuário (Sameiro)', tagKey: 'tubSpotSameiro' },
   { placeParam: 'pt-Transportes-Urbanos-de-Braga_17', name: 'Nova Estação I (CP)', tagKey: 'tubSpotTrain' },
   { placeParam: 'pt-Transportes-Urbanos-de-Braga_1975', name: 'Norton Matos (C. Camionagem)', tagKey: 'tubSpotBusTerminal' },
+  { placeParam: '41.549940,-8.426940', name: 'Sé / Arco da Porta Nova', tagKey: 'tubSpotSe' },
+  { placeParam: '41.540750,-8.422750', name: 'Forum Braga (Altice Forum)', tagKey: 'tubSpotForum' },
+  { placeParam: 'pt-Transportes-Urbanos-de-Braga_2117', name: 'Estádio Municipal (Pedreira)', tagKey: 'tubSpotStadium' },
+  { placeParam: '41.555950,-8.478920', name: 'Mosteiro de Tibães', tagKey: 'tubSpotTibaes' },
   { placeParam: 'pt-Transportes-Urbanos-de-Braga_370', name: 'Universidade do Minho II', tagKey: 'tubSpotUminho' },
   { placeParam: 'pt-Transportes-Urbanos-de-Braga_2029', name: 'Hospital de Braga', tagKey: 'tubSpotHospital' },
   { placeParam: '41.556708,-8.404594', name: 'Braga Parque', tagKey: 'tubSpotBragaParque' },
@@ -47,13 +51,15 @@ const QUICK_DESTINATIONS = [
 const plannerState = {
   from: { ...DEFAULT_ORIGIN },
   to: null,
+  departureTime: '',
   lastPlanPayload: null,
   activeController: null,
   fromDebounce: null,
   toDebounce: null,
   fromSeq: 0,
   toSeq: 0,
-  onSelectStop: null
+  onSelectStop: null,
+  onShowMap: null
 };
 
 /**
@@ -493,6 +499,22 @@ function renderPlannedRoutes(data) {
         legActions.appendChild(stopBtn);
       }
 
+      if (Number.isFinite(leg.fromLat) && Number.isFinite(leg.fromLon)) {
+        const walkLink = document.createElement('a');
+        walkLink.className = 'tub-leg-action-btn';
+        walkLink.href = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${leg.fromLat},${leg.fromLon}`)}&travelmode=walking`;
+        walkLink.target = '_blank';
+        walkLink.rel = 'noopener noreferrer';
+        const walkIcon = document.createElement('i');
+        walkIcon.className = 'fa-solid fa-person-walking';
+        walkIcon.setAttribute('aria-hidden', 'true');
+        const walkTxt = document.createElement('span');
+        walkTxt.textContent = dict.tubPlanWalkToStop;
+        walkLink.appendChild(walkIcon);
+        walkLink.appendChild(walkTxt);
+        legActions.appendChild(walkLink);
+      }
+
       if (Array.isArray(leg.intermediateStops) && leg.intermediateStops.length > 0) {
         const stopsBox = document.createElement('ol');
         stopsBox.className = 'tub-timeline tub-leg-inter-stops';
@@ -552,6 +574,27 @@ function renderPlannedRoutes(data) {
     }
 
     card.appendChild(legsList);
+
+    if (typeof plannerState.onShowMap === 'function') {
+      const mapFooter = document.createElement('div');
+      mapFooter.className = 'tub-route-map-footer';
+      const mapBtn = document.createElement('button');
+      mapBtn.type = 'button';
+      mapBtn.className = 'tub-leg-action-btn tub-leg-action-btn--gold';
+      const mapIcon = document.createElement('i');
+      mapIcon.className = 'fa-solid fa-map-location-dot';
+      mapIcon.setAttribute('aria-hidden', 'true');
+      const mapTxt = document.createElement('span');
+      mapTxt.textContent = dict.tubPlanShowOnMap;
+      mapBtn.appendChild(mapIcon);
+      mapBtn.appendChild(mapTxt);
+      mapBtn.addEventListener('click', () => {
+        plannerState.onShowMap(itinerary);
+      });
+      mapFooter.appendChild(mapBtn);
+      card.appendChild(mapFooter);
+    }
+
     container.appendChild(card);
   }
 }
@@ -656,6 +699,7 @@ export async function executeRoutePlan(silent = false) {
     const data = await planTubBusRoute({
       from: origin.placeParam,
       to: destination.placeParam,
+      time: plannerState.departureTime,
       signal: plannerState.activeController.signal
     });
 
@@ -753,11 +797,13 @@ export function rerenderTubPlannerLanguage() {
  *
  * @param {object} [options={}] - Callback options.
  * @param {(stopId: string, stopName: string) => void} [options.onSelectStop] - Invoked when user inspects a boarding stop.
+ * @param {(itinerary: object) => void} [options.onShowMap] - Invoked when user views an itinerary on the map.
  * @returns {void}
  */
-export function initTubPlanner({ onSelectStop } = {}) {
+export function initTubPlanner({ onSelectStop, onShowMap } = {}) {
   logCall('initTubPlanner');
   plannerState.onSelectStop = typeof onSelectStop === 'function' ? onSelectStop : null;
+  plannerState.onShowMap = typeof onShowMap === 'function' ? onShowMap : null;
 
   const fromInput = document.getElementById('tub-plan-from');
   const toInput = document.getElementById('tub-plan-to');
@@ -765,12 +811,40 @@ export function initTubPlanner({ onSelectStop } = {}) {
   const swapBtn = document.getElementById('tub-plan-swap-btn');
   const form = document.getElementById('tub-plan-form');
   const resultsEl = document.getElementById('tub-plan-results');
+  const timeNowBtn = document.getElementById('tub-plan-time-now');
+  const timeInput = document.getElementById('tub-plan-time-input');
 
   if (!fromInput || !toInput || !form) return;
 
   fromInput.value = plannerState.from.name;
   renderQuickDestinations();
   renderPlannerStatus(resultsEl, 'fa-solid fa-route', getDict().tubPlanEmptyHint);
+
+  if (timeNowBtn && timeInput) {
+    const syncTimeMode = () => {
+      const isNow = !plannerState.departureTime;
+      timeNowBtn.classList.toggle('is-active', isNow);
+      timeNowBtn.setAttribute('aria-pressed', String(isNow));
+      timeInput.classList.toggle('is-active', !isNow);
+    };
+
+    timeNowBtn.addEventListener('click', () => {
+      plannerState.departureTime = '';
+      timeInput.value = '';
+      syncTimeMode();
+      if (plannerState.from && plannerState.to) {
+        executeRoutePlan(false);
+      }
+    });
+
+    timeInput.addEventListener('change', () => {
+      plannerState.departureTime = timeInput.value ? timeInput.value.trim() : '';
+      syncTimeMode();
+      if (plannerState.from && plannerState.to) {
+        executeRoutePlan(false);
+      }
+    });
+  }
 
   const wireAutocomplete = (input, field) => {
     input.addEventListener('input', () => {

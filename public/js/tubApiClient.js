@@ -137,11 +137,37 @@ export function searchBragaTubPlaces(query, signal) {
 /**
  * Plans live TUB bus journeys from origin to destination inside Braga.
  *
- * @param {{ from: string, to: string, signal?: AbortSignal }} params - Route parameters.
+ * @param {{ from: string, to: string, time?: string, signal?: AbortSignal }} params - Route parameters.
  * @returns {Promise<object>} Normalized live bus itineraries.
  */
-export function planTubBusRoute({ from, to, signal }) {
-  logCall('planTubBusRoute', { from, to });
+export function planTubBusRoute({ from, to, time = '', signal }) {
+  logCall('planTubBusRoute', { from, to, time: time || 'now' });
   const qs = new URLSearchParams({ from, to });
+  if (time) {
+    qs.set('time', time);
+  }
   return requestTubApi(`/plan?${qs.toString()}`, signal);
+}
+
+/**
+ * Fetches upcoming CP train departures between Porto and Braga.
+ *
+ * @param {{ direction?: 'porto-braga' | 'braga-porto', limit?: number, signal?: AbortSignal }} [params] - Query options.
+ * @returns {Promise<object>} Normalized CP train departures payload.
+ */
+export function fetchCpTrains({ direction = 'porto-braga', limit = 6, signal } = {}) {
+  logCall('fetchCpTrains', { direction, limit });
+  const qs = new URLSearchParams({ direction, n: String(limit) });
+  return requestTubApi(`/trains?${qs.toString()}`, signal);
+}
+
+/**
+ * Fetches active Braga mobility alerts (traffic restrictions, major civic events).
+ *
+ * @param {AbortSignal} [signal] - Optional abort signal.
+ * @returns {Promise<{ alerts: Array<object>, fetchedAt: string }>} Active alerts payload.
+ */
+export function fetchMobilityAlerts(signal) {
+  logCall('fetchMobilityAlerts');
+  return requestTubApi('/alerts', signal);
 }

@@ -16,6 +16,11 @@
  */
 
 import { EXTRA_TRANSLATIONS } from './translationsExtra.js';
+import {
+  TOURISM_TRANSLATIONS,
+  TOURISM_TEXT_BINDINGS,
+  TOURISM_HTML_BINDINGS
+} from './translationsTourism.js';
 
 export const TRANSLATIONS = {
   pt: {
@@ -1753,6 +1758,12 @@ export const TRANSLATIONS = {
   ...EXTRA_TRANSLATIONS
 };
 
+for (const [langCode, extraDict] of Object.entries(TOURISM_TRANSLATIONS)) {
+  if (TRANSLATIONS[langCode]) {
+    Object.assign(TRANSLATIONS[langCode], extraDict);
+  }
+}
+
 /**
  * Mapping between DOM element IDs and their textContent translation keys.
  */
@@ -1965,7 +1976,8 @@ export const TEXT_BINDINGS = {
   'parking-viaverde-app-label': 'parkingViaverdeAppLabel',
   'parking-viaverde-app-sub': 'parkingViaverdeAppSub',
   'parking-easypark-app-label': 'parkingEasyparkAppLabel',
-  'parking-easypark-app-sub': 'parkingEasyparkAppSub'
+  'parking-easypark-app-sub': 'parkingEasyparkAppSub',
+  ...TOURISM_TEXT_BINDINGS
 };
 
 /**
@@ -1995,5 +2007,6 @@ export const HTML_BINDINGS = {
   'fuel-heading': 'fuelHeading',
   'guide-modal-body': 'guideBodyHtml',
   'ios-modal-body': 'iosModalBodyHtml',
-  'privacy-modal-body': 'privacyBodyHtml'
+  'privacy-modal-body': 'privacyBodyHtml',
+  ...TOURISM_HTML_BINDINGS
 };

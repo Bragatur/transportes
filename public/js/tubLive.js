@@ -751,6 +751,37 @@ function renderActiveLinesView() {
   }
 }
 
+const OFFLINE_CACHE_KEY = 'braga_tub_offline_cache';
+
+function saveOfflineStopSnapshot(stopId, data) {
+  try {
+    const raw = window.localStorage.getItem(OFFLINE_CACHE_KEY);
+    const cache = raw ? JSON.parse(raw) : {};
+    cache[stopId] = { savedAt: Date.now(), data };
+    const keys = Object.keys(cache);
+    if (keys.length > 10) {
+      keys
+        .sort((a, b) => (cache[a]?.savedAt || 0) - (cache[b]?.savedAt || 0))
+        .slice(0, keys.length - 10)
+        .forEach((k) => delete cache[k]);
+    }
+    window.localStorage.setItem(OFFLINE_CACHE_KEY, JSON.stringify(cache));
+  } catch {
+    // Ignore storage quota / private mode errors
+  }
+}
+
+function readOfflineStopSnapshot(stopId) {
+  try {
+    const raw = window.localStorage.getItem(OFFLINE_CACHE_KEY);
+    if (!raw) return null;
+    const cache = JSON.parse(raw);
+    return cache && cache[stopId] ? cache[stopId] : null;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Loads upcoming departures for the currently selected TUB stop.
  *
@@ -764,6 +795,24 @@ async function loadDeparturesForSelectedStop(silent = false) {
   const refreshBtn = document.getElementById('tub-live-refresh');
 
   if (!navigator.onLine) {
+    const snapshot = readOfflineStopSnapshot(state.selectedStopId);
+    if (snapshot && snapshot.data) {
+      state.lastDeparturesPayload = snapshot.data;
+      renderDeparturesBoard(snapshot.data);
+      if (listEl) {
+        const notice = document.createElement('div');
+        notice.className = 'tub-offline-cache-note';
+        const icon = document.createElement('i');
+        icon.className = 'fa-solid fa-clock-rotate-left';
+        icon.setAttribute('aria-hidden', 'true');
+        const txt = document.createElement('span');
+        txt.textContent = `${dict.tubOfflineCachedNotice} (${snapshot.data.serverClock || ''})`;
+        notice.appendChild(icon);
+        notice.appendChild(txt);
+        listEl.prepend(notice);
+      }
+      return;
+    }
     renderStatusMessage(listEl, 'fa-solid fa-wifi', dict.tubOfflineError, true);
     return;
   }
@@ -787,6 +836,9 @@ async function loadDeparturesForSelectedStop(silent = false) {
       signal: state.activeRequestController.signal
     });
     state.lastDeparturesPayload = data;
+    if (!state.selectedLineFilter) {
+      saveOfflineStopSnapshot(state.selectedStopId, data);
+    }
     renderDeparturesBoard(data);
   } catch (error) {
     if (error && error.name === 'AbortError') return;
@@ -1101,7 +1153,7 @@ export function openTubLiveInCity(options = {}) {
  * @param {() => void} [options.onNavigateToCity] - Callback to switch the active view to "Na Cidade".
  * @returns {void}
  */
-export function initTubLive({ onNavigateToCity } = {}) {
+export function initTubLive({ onNavigateToCity, onShowMap } = {}) {
   logCall('initTubLive');
   state.navigateToCityCallback = typeof onNavigateToCity === 'function' ? onNavigateToCity : null;
 
@@ -1137,7 +1189,8 @@ export function initTubLive({ onNavigateToCity } = {}) {
     onSelectStop: (stopId, stopName) => {
       switchTubTab('stops');
       selectStop(stopId, stopName);
-    }
+    },
+    onShowMap
   });
 
   if (homeTrigger) {

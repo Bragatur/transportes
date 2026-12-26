@@ -294,6 +294,36 @@ const BRAGA_KNOWN_PLACES = [
     aliases: ['31 de janeiro', 'av 31 de janeiro', 'avenida 31 de janeiro']
   },
   {
+    id: 'braga-mosteiro-tibaes',
+    placeParam: '41.555950,-8.478920',
+    name: 'Mosteiro de Tibães',
+    area: 'Mire de Tibães · Braga',
+    kind: 'place',
+    lat: 41.55595,
+    lon: -8.47892,
+    aliases: ['mosteiro de tibaes', 'tibaes', 'monastery', 'mire de tibaes']
+  },
+  {
+    id: 'braga-posto-turismo',
+    placeParam: '41.551320,-8.423210',
+    name: 'Posto de Turismo de Braga',
+    area: 'Praça da República · Braga',
+    kind: 'place',
+    lat: 41.55132,
+    lon: -8.42321,
+    aliases: ['posto de turismo', 'turismo', 'tourist office', 'visit braga', 'oficina de turismo']
+  },
+  {
+    id: 'braga-palacio-raio',
+    placeParam: '41.548420,-8.422380',
+    name: 'Palácio do Raio',
+    area: 'Centro Histórico · Braga',
+    kind: 'place',
+    lat: 41.54842,
+    lon: -8.42238,
+    aliases: ['palacio do raio', 'casa do mexicano', 'raio']
+  },
+  {
     id: 'braga-av-joao-xxi',
     placeParam: '41.547360,-8.414320',
     name: 'Avenida João XXI',
@@ -1176,7 +1206,9 @@ export function normalizeItinerary(rawItinerary, nowMs = Date.now()) {
         ? leg.intermediateStops.map((s) => ({
             stopId: String(s?.stopId || ''),
             name: String(s?.name || '').trim(),
-            time: extractLisbonClock(s?.departure || s?.arrival || s?.scheduledDeparture || '')
+            time: extractLisbonClock(s?.departure || s?.arrival || s?.scheduledDeparture || ''),
+            lat: Number.isFinite(Number(s?.lat)) ? Number(s.lat) : null,
+            lon: Number.isFinite(Number(s?.lon)) ? Number(s.lon) : null
           }))
         : [];
 
@@ -1188,8 +1220,12 @@ export function normalizeItinerary(rawItinerary, nowMs = Date.now()) {
         headsign: String(leg?.headsign || leg?.to?.name || '').trim(),
         fromName: String(leg?.from?.name || '').trim(),
         fromStopId: String(leg?.from?.stopId || ''),
+        fromLat: Number.isFinite(Number(leg?.from?.lat)) ? Number(leg.from.lat) : null,
+        fromLon: Number.isFinite(Number(leg?.from?.lon)) ? Number(leg.from.lon) : null,
         toName: String(leg?.to?.name || '').trim(),
         toStopId: String(leg?.to?.stopId || ''),
+        toLat: Number.isFinite(Number(leg?.to?.lat)) ? Number(leg.to.lat) : null,
+        toLon: Number.isFinite(Number(leg?.to?.lon)) ? Number(leg.to.lon) : null,
         startTime: extractLisbonClock(leg?.startTime || ''),
         endTime: extractLisbonClock(leg?.endTime || ''),
         durationMinutes: Math.max(1, Math.round((Number(leg?.duration) || 0) / 60)),
@@ -1209,7 +1245,11 @@ export function normalizeItinerary(rawItinerary, nowMs = Date.now()) {
       legs.push({
         mode: 'WALK',
         fromName: String(leg?.from?.name || '').trim(),
+        fromLat: Number.isFinite(Number(leg?.from?.lat)) ? Number(leg.from.lat) : null,
+        fromLon: Number.isFinite(Number(leg?.from?.lon)) ? Number(leg.from.lon) : null,
         toName: String(leg?.to?.name || '').trim(),
+        toLat: Number.isFinite(Number(leg?.to?.lat)) ? Number(leg.to.lat) : null,
+        toLon: Number.isFinite(Number(leg?.to?.lon)) ? Number(leg.to.lon) : null,
         startTime: extractLisbonClock(leg?.startTime || ''),
         endTime: extractLisbonClock(leg?.endTime || ''),
         durationMinutes: mins,
@@ -1234,16 +1274,80 @@ export function normalizeItinerary(rawItinerary, nowMs = Date.now()) {
 }
 
 /**
+ * Validates an optional departure time query parameter (ISO-8601 timestamp or HH:MM).
+ *
+ * @param {unknown} value - Candidate time string.
+ * @returns {boolean} True if empty or valid.
+ */
+export function isValidPlanTime(value) {
+  if (value === undefined || value === null || value === '') return true;
+  if (typeof value !== 'string') return false;
+  const trimmed = value.trim();
+  if (/^([01]\d|2[0-3]):[0-5]\d$/.test(trimmed)) return true;
+  if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,3})?)?(Z|[+-]\d{2}:\d{2})?$/.test(trimmed)) {
+    const parsed = Date.parse(trimmed);
+    return Number.isFinite(parsed);
+  }
+  return false;
+}
+
+/**
+ * Resolves a validated departure time parameter into an ISO-8601 string.
+ *
+ * @param {string | undefined} timeParam - Optional ISO-8601 or HH:MM string.
+ * @param {number} nowMs - Reference current timestamp.
+ * @returns {{ iso: string, customTime: boolean }} Resolved ISO timestamp.
+ */
+function resolvePlanTimeIso(timeParam, nowMs) {
+  const trimmed = typeof timeParam === 'string' ? timeParam.trim() : '';
+  if (!trimmed) {
+    return {
+      iso: new Date(Math.floor(nowMs / 60000) * 60000).toISOString(),
+      customTime: false
+    };
+  }
+
+  if (/^([01]\d|2[0-3]):[0-5]\d$/.test(trimmed)) {
+    const [hh, mm] = trimmed.split(':').map(Number);
+    // Compute today's date in Europe/Lisbon and build candidate timestamp
+    const lisbonDateStr = new Intl.DateTimeFormat('en-CA', {
+      timeZone: BRAGA_TIMEZONE,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit'
+    }).format(new Date(nowMs));
+    const candidate = new Date(`${lisbonDateStr}T${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}:00Z`);
+    // Adjust for Lisbon timezone offset (0 in winter, +1h in summer)
+    const lisbonClockAtCandidate = extractLisbonClock(candidate);
+    const [cH] = lisbonClockAtCandidate.split(':').map(Number);
+    const offsetHours = Number.isFinite(cH) ? cH - hh : 0;
+    const adjustedMs = candidate.getTime() - offsetHours * 3600000;
+    // If requested time is more than 10 minutes in the past, assume tomorrow
+    const finalMs = adjustedMs < nowMs - 600000 ? adjustedMs + 86400000 : adjustedMs;
+    return { iso: new Date(finalMs).toISOString(), customTime: true };
+  }
+
+  const parsed = Date.parse(trimmed);
+  if (Number.isFinite(parsed)) {
+    return { iso: new Date(parsed).toISOString(), customTime: true };
+  }
+
+  return {
+    iso: new Date(Math.floor(nowMs / 60000) * 60000).toISOString(),
+    customTime: false
+  };
+}
+
+/**
  * Plans real-time TUB bus journeys between an origin and destination in Braga.
  *
- * @param {{ from: string, to: string }} options - Validated origin and destination parameters.
+ * @param {{ from: string, to: string, time?: string }} options - Validated origin, destination, and optional departure time.
  * @returns {Promise<object>} Normalized live bus route options showing which TUB bus to catch.
  */
-export async function planTubJourney({ from, to }) {
-  logServerCall('planTubJourney', { from, to });
+export async function planTubJourney({ from, to, time = '' }) {
+  logServerCall('planTubJourney', { from, to, time: time || 'now' });
   const nowMs = Date.now();
-  // Bucket time to current minute for short 20s cache deduplication
-  const bucketIso = new Date(Math.floor(nowMs / 60000) * 60000).toISOString();
+  const { iso: bucketIso, customTime } = resolvePlanTimeIso(time, nowMs);
 
   const raw = await fetchMobilityJson(
     `/api/v1/plan?fromPlace=${encodeURIComponent(from)}&toPlace=${encodeURIComponent(to)}&time=${encodeURIComponent(bucketIso)}&numItineraries=5&transitModes=BUS&maxDirectTime=900`,
@@ -1271,10 +1375,163 @@ export async function planTubJourney({ from, to }) {
   return {
     from,
     to,
+    customTime,
+    requestedTime: customTime ? extractLisbonClock(bucketIso) : null,
     timezone: BRAGA_TIMEZONE,
     serverClock: extractLisbonClock(new Date(nowMs)),
     fetchedAt: new Date(nowMs).toISOString(),
     itineraries,
     directWalk
+  };
+}
+
+/**
+ * Queries upcoming CP train connections between Porto (São Bento / Campanhã) and Braga
+ * via Transitous MOTIS rail routing.
+ *
+ * @param {{ direction?: 'porto-braga' | 'braga-porto', limit?: number }} [options] - Route direction and count.
+ * @returns {Promise<object>} Normalized train departure options.
+ */
+export async function getCpTrainDepartures({ direction = 'porto-braga', limit = 6 } = {}) {
+  const safeDir = direction === 'braga-porto' ? 'braga-porto' : 'porto-braga';
+  const safeLimit = Math.min(Math.max(1, Number(limit) || 6), 10);
+  logServerCall('getCpTrainDepartures', { direction: safeDir, limit: safeLimit });
+
+  const nowMs = Date.now();
+  const bucketIso = new Date(Math.floor(nowMs / 120000) * 120000).toISOString();
+
+  // Porto São Bento <-> Braga CP Station
+  const PORTO_SAO_BENTO = '41.145600,-8.610600';
+  const BRAGA_CP = '41.548400,-8.434500';
+  const fromPlace = safeDir === 'porto-braga' ? PORTO_SAO_BENTO : BRAGA_CP;
+  const toPlace = safeDir === 'porto-braga' ? BRAGA_CP : PORTO_SAO_BENTO;
+
+  const raw = await fetchMobilityJson(
+    `/api/v1/plan?fromPlace=${encodeURIComponent(fromPlace)}&toPlace=${encodeURIComponent(toPlace)}&time=${encodeURIComponent(bucketIso)}&numItineraries=8&transitModes=RAIL,REGIONAL_RAIL,REGIONAL_FAST_RAIL,LONG_DISTANCE`,
+    60000
+  );
+
+  const trains = [];
+  const seen = new Set();
+
+  for (const it of Array.isArray(raw?.itineraries) ? raw.itineraries : []) {
+    const rawLegs = Array.isArray(it?.legs) ? it.legs : [];
+    const railLegs = rawLegs.filter((leg) => {
+      const m = String(leg?.mode || '').toUpperCase();
+      return m === 'RAIL' || m === 'REGIONAL_RAIL' || m === 'REGIONAL_FAST_RAIL' || m === 'LONG_DISTANCE';
+    });
+    if (railLegs.length === 0) continue;
+
+    const firstRail = railLegs[0];
+    const lastRail = railLegs[railLegs.length - 1];
+    const startIso = String(firstRail?.startTime || it?.startTime || '');
+    const endIso = String(lastRail?.endTime || it?.endTime || '');
+    const startMs = Date.parse(startIso);
+    const endMs = Date.parse(endIso);
+    if (!Number.isFinite(startMs)) continue;
+
+    const depClock = extractLisbonClock(startIso);
+    const arrClock = extractLisbonClock(endIso);
+    const dedupeKey = `${depClock}|${arrClock}`;
+    if (seen.has(dedupeKey)) continue;
+    seen.add(dedupeKey);
+
+    const serviceName = String(
+      firstRail?.routeShortName || firstRail?.displayName || firstRail?.routeLongName || 'CP Urbano'
+    ).trim();
+
+    trains.push({
+      service: serviceName,
+      fromStation: String(firstRail?.from?.name || (safeDir === 'porto-braga' ? 'Porto São Bento' : 'Braga')).trim(),
+      toStation: String(lastRail?.to?.name || (safeDir === 'porto-braga' ? 'Braga' : 'Porto São Bento')).trim(),
+      departureTime: depClock,
+      arrivalTime: arrClock,
+      durationMinutes: Number.isFinite(endMs)
+        ? Math.max(1, Math.round((endMs - startMs) / 60000))
+        : Math.max(1, Math.round((Number(it?.duration) || 0) / 60)),
+      minutesUntil: Math.max(0, Math.round((startMs - nowMs) / 60000)),
+      transfers: Math.max(0, railLegs.length - 1),
+      realTime: Boolean(firstRail?.realTime),
+      cancelled: Boolean(firstRail?.cancelled)
+    });
+
+    if (trains.length >= safeLimit) break;
+  }
+
+  return {
+    direction: safeDir,
+    timezone: BRAGA_TIMEZONE,
+    serverClock: extractLisbonClock(new Date(nowMs)),
+    fetchedAt: new Date(nowMs).toISOString(),
+    trains
+  };
+}
+
+/**
+ * Returns active Braga mobility alerts (from optional BRAGA_MOBILITY_ALERTS_JSON
+ * env var or automatic major Braga civic event calendar windows).
+ *
+ * @param {Date} [now=new Date()] - Reference date.
+ * @returns {{ alerts: Array<object>, fetchedAt: string }} Active alerts payload.
+ */
+export function getMobilityAlerts(now = new Date()) {
+  const alerts = [];
+
+  // 1. Optional runtime alerts injected via environment variable (JSON array)
+  const rawEnv = process.env.BRAGA_MOBILITY_ALERTS_JSON;
+  if (rawEnv && typeof rawEnv === 'string') {
+    try {
+      const parsed = JSON.parse(rawEnv);
+      if (Array.isArray(parsed)) {
+        for (const item of parsed) {
+          if (item && typeof item.id === 'string' && typeof item.messages === 'object') {
+            alerts.push({
+              id: item.id,
+              severity: item.severity === 'warning' ? 'warning' : 'info',
+              messages: item.messages
+            });
+          }
+        }
+      }
+    } catch (error) {
+      console.warn('[BragaMobility:TUB] Invalid BRAGA_MOBILITY_ALERTS_JSON:', error.message);
+    }
+  }
+
+  // 2. Built-in Braga major civic event advisories (São João June 22–24, Noite Branca first weekend of September)
+  const month = now.getMonth() + 1;
+  const day = now.getDate();
+
+  if (month === 6 && day >= 22 && day <= 24) {
+    alerts.push({
+      id: 'sao-joao-braga',
+      severity: 'warning',
+      messages: {
+        pt: 'Festas de São João em Braga: condicionamentos de trânsito no Centro Histórico e reforço/desvios nas linhas TUB. Prefira autocarro ou estacionamento periférico.',
+        en: 'São João Festival in Braga: traffic restrictions in the Historic Center and TUB route adjustments. Prefer public transit or peripheral parking.',
+        es: 'Fiestas de São João en Braga: cortes de tráfico en el Centro Histórico y ajustes en las líneas TUB. Prefiera autobús o aparcamiento periférico.',
+        fr: 'Fêtes de la Saint-Jean à Braga : restrictions de circulation dans le Centre Historique et déviations TUB. Privilégiez les bus ou parkings périphériques.',
+        de: 'São-João-Fest in Braga: Verkehrsbeschränkungen im historischen Zentrum und geänderte TUB-Linien. Nutzen Sie Busse oder Parkplätze am Stadtrand.',
+        it: 'Feste di São João a Braga: limitazioni al traffico nel Centro Storico e deviazioni TUB. Preferite autobus o parcheggi periferici.'
+      }
+    });
+  } else if (month === 9 && day >= 1 && day <= 7 && (now.getDay() === 5 || now.getDay() === 6 || now.getDay() === 0)) {
+    alerts.push({
+      id: 'noite-branca-braga',
+      severity: 'warning',
+      messages: {
+        pt: 'Noite Branca de Braga: ruas cortadas no centro e reforço de transportes TUB. Estacione fora do anel central.',
+        en: 'Braga White Night: central streets closed and reinforced TUB bus service. Park outside the central ring.',
+        es: 'Noche Blanca de Braga: calles cortadas en el centro y refuerzo de autobuses TUB. Aparque fuera del anillo central.',
+        fr: 'Nuit Blanche de Braga : rues fermées au centre et bus TUB renforcés. Stationnez en dehors du centre.',
+        de: 'Weiße Nacht in Braga: Straßen im Zentrum gesperrt, verstärkte TUB-Busse. Parken Sie außerhalb des Zentrums.',
+        it: 'Notte Bianca di Braga: strade chiuse in centro e bus TUB potenziati. Parcheggiate fuori dal centro.'
+      }
+    });
+  }
+
+  return {
+    alerts,
+    fetchedAt: now.toISOString()
   };
 }

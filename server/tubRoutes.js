@@ -22,10 +22,13 @@ import {
   getActiveTubLines,
   getTubTripSchedule,
   planTubJourney,
+  getCpTrainDepartures,
+  getMobilityAlerts,
   isValidTubStopId,
   isValidTubTripId,
   isValidLineFilter,
   isValidPlanPlace,
+  isValidPlanTime,
   isWithinBragaBounds
 } from './tubMobilityService.js';
 
@@ -87,11 +90,19 @@ export function createTubRouter() {
     try {
       const from = typeof req.query.from === 'string' ? req.query.from.trim() : '';
       const to = typeof req.query.to === 'string' ? req.query.to.trim() : '';
+      const time = typeof req.query.time === 'string' ? req.query.time.trim() : '';
 
       if (!isValidPlanPlace(from) || !isValidPlanPlace(to)) {
         return res.status(400).json({
           error: 'Origin and destination must be valid Braga TUB stops or coordinates inside Braga.',
           code: 'INVALID_PLACE'
+        });
+      }
+
+      if (!isValidPlanTime(time)) {
+        return res.status(400).json({
+          error: 'Invalid departure time format. Use HH:MM or ISO-8601.',
+          code: 'INVALID_TIME'
         });
       }
 
@@ -102,7 +113,7 @@ export function createTubRouter() {
         });
       }
 
-      const result = await planTubJourney({ from, to });
+      const result = await planTubJourney({ from, to, time });
       return res.json(result);
     } catch (error) {
       console.error('[BragaMobility:TUB] /plan failed:', error.message);
@@ -153,6 +164,22 @@ export function createTubRouter() {
       console.error('[BragaMobility:TUB] /trip failed:', error.message);
       return res.status(502).json({ error: 'Unable to fetch TUB trip schedule right now.', code: 'UPSTREAM_ERROR' });
     }
+  });
+
+  router.get('/trains', async (req, res) => {
+    try {
+      const direction = req.query.direction === 'braga-porto' ? 'braga-porto' : 'porto-braga';
+      const limit = req.query.n !== undefined ? Number(req.query.n) : 6;
+      const result = await getCpTrainDepartures({ direction, limit });
+      return res.json(result);
+    } catch (error) {
+      console.error('[BragaMobility:TUB] /trains failed:', error.message);
+      return res.status(502).json({ error: 'Unable to fetch CP train schedules right now.', code: 'UPSTREAM_ERROR' });
+    }
+  });
+
+  router.get('/alerts', (_req, res) => {
+    res.json(getMobilityAlerts());
   });
 
   return router;

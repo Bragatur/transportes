@@ -20,12 +20,13 @@
  * - Cleaning outdated cache versions automatically on activation.
  */
 
-const CACHE_NAME = 'braga-mobility-v12';
+const CACHE_NAME = 'braga-mobility-v13';
 
 const PRECACHE_URLS = [
   '/',
   '/index.html',
   '/manifest.json',
+  '/public/css/enhancements.css',
   '/public/Braga_em_Fotos_018.jpg',
   '/public/MarcaVisitBraga_white.svg',
   '/public/braga-brand-pt.svg',
@@ -48,6 +49,7 @@ const PRECACHE_URLS = [
   '/public/js/logger.js',
   '/public/js/translations.js',
   '/public/js/translationsExtra.js',
+  '/public/js/translationsTourism.js',
   '/public/js/i18n.js',
   '/public/js/accordions.js',
   '/public/js/search.js',
@@ -61,6 +63,10 @@ const PRECACHE_URLS = [
   '/public/js/tubPlanner.js',
   '/public/js/tubLive.js',
   '/public/js/sanctuariesLive.js',
+  '/public/js/trainsLive.js',
+  '/public/js/bragaMap.js',
+  '/public/js/nearbyMe.js',
+  '/public/js/mobilityAlerts.js',
   '/public/js/pwa.js',
   '/public/js/loader.js',
   '/public/js/main.js'
@@ -137,11 +143,12 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Static images/logos & Google Fonts / Font Awesome: cache-first with background refresh
+  // Static images/logos & Google Fonts / Font Awesome / Leaflet CDN: cache-first with background refresh
   const isCacheableExternal =
     url.origin === 'https://fonts.googleapis.com' ||
     url.origin === 'https://fonts.gstatic.com' ||
-    url.origin === 'https://cdnjs.cloudflare.com';
+    url.origin === 'https://cdnjs.cloudflare.com' ||
+    url.origin === 'https://unpkg.com';
 
   if (url.origin === self.location.origin || isCacheableExternal) {
     event.respondWith(
