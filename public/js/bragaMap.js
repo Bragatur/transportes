@@ -64,11 +64,106 @@ const PEDESTRIAN_ZONE_COORDS = [
 ];
 
 let mapInstance = null;
+let currentBasemapLayer = null;
+let activeStyleKey = APP_CONFIG.map?.defaultStyle || 'dark';
 let layers = { tub: null, spots: null, parking: null, pedestrian: null, route: null, user: null };
 let activeLayers = { tub: true, spots: true, parking: true, pedestrian: true };
 let selectedPin = null;
 let onSelectTubStopCb = null;
 let onNavigateToMapCb = null;
+
+function buildBasemapConfigs() {
+  const key = APP_CONFIG.map?.cartoApiKey
+    ? `?key=${encodeURIComponent(APP_CONFIG.map.cartoApiKey)}`
+    : '';
+  return {
+    dark: {
+      url: `https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png${key}`,
+      options: {
+        maxZoom: 20,
+        subdomains: 'abcd',
+        attribution: '&copy; OpenStreetMap contributors &copy; CARTO'
+      }
+    },
+    voyager: {
+      url: `https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png${key}`,
+      options: {
+        maxZoom: 20,
+        subdomains: 'abcd',
+        attribution: '&copy; OpenStreetMap contributors &copy; CARTO'
+      }
+    },
+    light: {
+      url: `https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png${key}`,
+      options: {
+        maxZoom: 20,
+        subdomains: 'abcd',
+        attribution: '&copy; OpenStreetMap contributors &copy; CARTO'
+      }
+    },
+    satellite: {
+      url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+      options: {
+        maxZoom: 19,
+        attribution: 'Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics'
+      }
+    },
+    osm: {
+      url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+      options: {
+        maxZoom: 19,
+        attribution: '&copy; OpenStreetMap contributors'
+      }
+    }
+  };
+}
+
+function loadSavedMapStyle() {
+  try {
+    const saved = window.localStorage.getItem(APP_CONFIG.storageKeys.mapStyle);
+    if (saved && ['dark', 'voyager', 'light', 'satellite', 'osm'].includes(saved)) {
+      return saved;
+    }
+  } catch {
+    // Ignore storage errors
+  }
+  return APP_CONFIG.map?.defaultStyle || 'dark';
+}
+
+function saveMapStyle(styleKey) {
+  try {
+    window.localStorage.setItem(APP_CONFIG.storageKeys.mapStyle, styleKey);
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function syncStyleButtons() {
+  const btns = document.querySelectorAll('.map-style-option[data-map-style]');
+  btns.forEach((btn) => {
+    const isActive = btn.dataset.mapStyle === activeStyleKey;
+    btn.classList.toggle('is-active', isActive);
+    btn.setAttribute('aria-pressed', String(isActive));
+  });
+}
+
+function applyBasemap(styleKey) {
+  const configs = buildBasemapConfigs();
+  const target = configs[styleKey] ? styleKey : 'dark';
+  activeStyleKey = target;
+  saveMapStyle(target);
+  syncStyleButtons();
+
+  if (!mapInstance || !window.L) return;
+  if (currentBasemapLayer) {
+    mapInstance.removeLayer(currentBasemapLayer);
+  }
+  const cfg = configs[target];
+  currentBasemapLayer = window.L.tileLayer(cfg.url, cfg.options).addTo(mapInstance);
+  if (currentBasemapLayer.bringToBack) {
+    currentBasemapLayer.bringToBack();
+  }
+}
 
 function getDict() {
   const lang = (document.documentElement.lang || APP_CONFIG.defaultLang).slice(0, 2);
@@ -206,7 +301,7 @@ function syncLayerVisibility() {
 }
 
 /**
- * Ensures the full-screen dark Leaflet map is initialized once `#section-map` is visible.
+ * Ensures the full-screen Leaflet map is initialized once `#section-map` is visible.
  *
  * @returns {boolean} True if map is ready.
  */
@@ -228,6 +323,7 @@ export function ensureBragaMap() {
   }
 
   logCall('ensureBragaMap');
+  activeStyleKey = loadSavedMapStyle();
   mapInstance = L.map(container, {
     center: BRAGA_CENTER,
     zoom: 14,
@@ -236,15 +332,14 @@ export function ensureBragaMap() {
 
   L.control.zoom({ position: 'topright' }).addTo(mapInstance);
 
-  // Dark CartoDB tiles matching Visit Braga granite-slate + baroque gold aesthetic
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-    maxZoom: 19,
-    subdomains: 'abcd',
-    attribution: '&copy; OpenStreetMap &copy; CARTO'
-  }).addTo(mapInstance);
+  applyBasemap(activeStyleKey);
 
   mapInstance.on('click', () => {
     closeMapSheet();
+    const styleMenu = document.getElementById('map-style-menu');
+    const styleToggle = document.getElementById('map-style-toggle');
+    if (styleMenu) styleMenu.classList.remove('is-open');
+    if (styleToggle) styleToggle.setAttribute('aria-expanded', 'false');
   });
 
   layers.pedestrian = L.layerGroup();
@@ -400,6 +495,38 @@ export function initBragaMap({ onSelectTubStop, onNavigateToMap } = {}) {
   const locateBtn = document.getElementById('braga-map-locate-btn');
   if (locateBtn) {
     locateBtn.addEventListener('click', handleLocateOnMap);
+  }
+
+  const styleToggle = document.getElementById('map-style-toggle');
+  const styleMenu = document.getElementById('map-style-menu');
+  activeStyleKey = loadSavedMapStyle();
+  syncStyleButtons();
+
+  if (styleToggle && styleMenu) {
+    styleToggle.addEventListener('click', (event) => {
+      event.stopPropagation();
+      const isOpen = styleMenu.classList.toggle('is-open');
+      styleToggle.setAttribute('aria-expanded', String(isOpen));
+    });
+
+    const styleBtns = styleMenu.querySelectorAll('.map-style-option[data-map-style]');
+    styleBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const styleKey = btn.dataset.mapStyle;
+        if (styleKey) {
+          applyBasemap(styleKey);
+        }
+        styleMenu.classList.remove('is-open');
+        styleToggle.setAttribute('aria-expanded', 'false');
+      });
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && styleMenu.classList.contains('is-open')) {
+        styleMenu.classList.remove('is-open');
+        styleToggle.setAttribute('aria-expanded', 'false');
+      }
+    });
   }
 
   const sheetClose = document.getElementById('map-sheet-close');

@@ -20,7 +20,7 @@
  * - Cleaning outdated cache versions automatically on activation.
  */
 
-const CACHE_NAME = 'braga-mobility-v16';
+const CACHE_NAME = 'braga-mobility-v17';
 
 const PRECACHE_URLS = [
   '/',
@@ -147,13 +147,15 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Static images/logos & Google Fonts / Font Awesome / Leaflet / CartoDB tiles: cache-first with background refresh
+  // Static images/logos & Google Fonts / Font Awesome / Leaflet / map tiles: cache-first with background refresh
   const isCacheableExternal =
     url.origin === 'https://fonts.googleapis.com' ||
     url.origin === 'https://fonts.gstatic.com' ||
     url.origin === 'https://cdnjs.cloudflare.com' ||
     url.origin === 'https://unpkg.com' ||
-    url.hostname.endsWith('basemaps.cartocdn.com');
+    url.hostname.endsWith('basemaps.cartocdn.com') ||
+    url.hostname === 'server.arcgisonline.com' ||
+    url.hostname === 'tile.openstreetmap.org';
 
   if (url.origin === self.location.origin || isCacheableExternal) {
     event.respondWith(

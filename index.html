@@ -5206,6 +5206,37 @@
     <div id="braga-interactive-map" class="braga-interactive-map map-fullscreen-canvas" aria-label="Mapa interativo de Braga"></div>
 
     <div id="braga-map-status" class="map-floating-status" aria-live="polite"></div>
+
+    <!-- Seletor de vistas do mapa (Escuro, Ruas/Voyager, Claro, Satélite, OSM) -->
+    <div id="map-style-switcher" class="map-style-switcher">
+      <div id="map-style-menu" class="map-style-menu" role="menu" aria-label="Vistas do mapa">
+        <button type="button" class="map-style-option is-active" data-map-style="dark" aria-pressed="true">
+          <i class="fa-solid fa-moon" aria-hidden="true"></i>
+          <span id="map-style-dark-label">Escuro (Dark)</span>
+        </button>
+        <button type="button" class="map-style-option" data-map-style="voyager" aria-pressed="false">
+          <i class="fa-solid fa-route" aria-hidden="true"></i>
+          <span id="map-style-voyager-label">Ruas (Voyager)</span>
+        </button>
+        <button type="button" class="map-style-option" data-map-style="light" aria-pressed="false">
+          <i class="fa-solid fa-sun" aria-hidden="true"></i>
+          <span id="map-style-light-label">Claro (Positron)</span>
+        </button>
+        <button type="button" class="map-style-option" data-map-style="satellite" aria-pressed="false">
+          <i class="fa-solid fa-satellite" aria-hidden="true"></i>
+          <span id="map-style-satellite-label">Satélite</span>
+        </button>
+        <button type="button" class="map-style-option" data-map-style="osm" aria-pressed="false">
+          <i class="fa-solid fa-map" aria-hidden="true"></i>
+          <span id="map-style-osm-label">OpenStreetMap</span>
+        </button>
+      </div>
+      <button type="button" id="map-style-toggle" class="map-style-toggle" aria-haspopup="menu" aria-expanded="false">
+        <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
+        <span id="map-style-toggle-label">Vistas</span>
+      </button>
+    </div>
+
     <button type="button" id="braga-map-locate-btn" class="map-fab-locate">
       <i class="fa-solid fa-location-crosshairs" aria-hidden="true"></i>
       <span id="braga-map-locate-label">Onde estou</span>
