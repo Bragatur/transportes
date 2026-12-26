@@ -30,6 +30,7 @@ import { normalizeSearchText } from '../public/js/search.js';
 import { TRANSLATIONS, TEXT_BINDINGS, HTML_BINDINGS } from '../public/js/translations.js';
 import { isValidFavoriteStopRecord, normalizeFavoriteStopsList } from '../public/js/tubFavorites.js';
 import { computeEasterSunday, getBragaParkingHolidays, isFreeSurfaceParkingDay } from '../public/js/parkingModal.js';
+import { isAlertVisibleInContext } from '../public/js/mobilityAlerts.js';
 import {
   isValidTubStopId,
   isValidTubTripId,
@@ -487,6 +488,15 @@ function testUtilities() {
   assert.ok(saoJoaoAlerts.alerts.some((a) => a.id === 'sao-joao-braga'), 'São João alert must activate on June 24');
   const normalDayAlerts = getMobilityAlerts(new Date(2026, 1, 10, 12, 0));
   assert.equal(normalDayAlerts.alerts.length, 0);
+
+  // Scoped TUB/sanctuary alerts must only appear when a matching context is selected
+  const tubAlert = { id: 'bom-jesus-paragem-funicular', scopes: ['tub', 'sanctuaries'] };
+  const globalAlert = { id: 'sao-joao-braga' };
+  assert.equal(isAlertVisibleInContext(tubAlert, new Set(['global'])), false);
+  assert.equal(isAlertVisibleInContext(tubAlert, new Set(['global', 'parking'])), false);
+  assert.equal(isAlertVisibleInContext(tubAlert, new Set(['global', 'tub'])), true);
+  assert.equal(isAlertVisibleInContext(tubAlert, new Set(['global', 'sanctuaries'])), true);
+  assert.equal(isAlertVisibleInContext(globalAlert, new Set(['global'])), true);
 }
 
 /**

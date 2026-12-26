@@ -3514,8 +3514,8 @@
 
             <!-- MENU INICIAL -->
             <div id="home-menu" class="home-menu-wrap">
-              <!-- Live Dashboard: Estacionamento gratuito hoje + Próximo TUB da favorita/centro -->
-              <div id="home-live-dashboard" class="home-live-dashboard">
+              <!-- Aviso contextual: Estacionamento gratuito hoje (só aparece aos domingos/feriados) -->
+              <div id="home-live-dashboard" class="home-live-dashboard" style="display: none;">
                 <button type="button" id="home-free-parking-pill" class="home-free-parking-pill">
                   <span class="home-free-parking-pill-left">
                     <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
@@ -3523,27 +3523,6 @@
                   </span>
                   <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
                 </button>
-
-                <div id="home-live-tub-card" class="home-live-tub-card">
-                  <button type="button" id="home-live-tub-open" class="home-live-tub-main">
-                    <span id="home-live-line-badge" class="home-live-badge" style="display: none;">--</span>
-                    <span class="home-live-info">
-                      <span class="home-live-top">
-                        <span id="home-live-tag">Agora em Braga</span>
-                        <span>·</span>
-                        <span id="home-live-stop-name" class="home-live-stop">Central I (Av. Central)</span>
-                      </span>
-                      <span id="home-live-dest" class="home-live-dest">Próximo autocarro TUB em tempo real</span>
-                    </span>
-                    <span class="home-live-timing">
-                      <span id="home-live-eta" class="home-live-eta"></span>
-                      <span id="home-live-clock" class="home-live-clock"></span>
-                    </span>
-                  </button>
-                  <button type="button" id="home-live-tub-share" class="home-live-share-btn" aria-label="Partilhar horário" title="Partilhar horário">
-                    <i class="fa-solid fa-share-nodes" aria-hidden="true"></i>
-                  </button>
-                </div>
               </div>
 
               <!-- Pesquisa global instantânea (Viajar para Braga + Na Cidade + Estacionamento) -->

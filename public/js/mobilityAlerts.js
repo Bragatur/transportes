@@ -1,10 +1,18 @@
 /**
- * Feature: Real-Time Braga Mobility Alerts Banner (API + Editable Static JSON)
+ * Feature: Context-Aware Braga Mobility Alerts Banner (API + Editable Static JSON)
  *
  * Combines runtime alerts from `/api/tub/alerts` with the editable static
- * `/public/data/alerts.json` file (so the Visit Braga team can publish event
- * notices or temporary TUB stop changes simply by updating JSON). Displays a
- * subtle, dismissible banner whenever active alerts match today's date.
+ * `/public/data/alerts.json` file. Respects optional `scopes` on each alert so
+ * TUB-specific or sanctuary-specific notices (such as Line 2 stop changes at
+ * Bom Jesus) only appear when the visitor has opened a related section or
+ * accordion — never unconditionally on the Home screen or unrelated views.
+ *
+ * Supported scopes:
+ * - omitted / `['global']`: city-wide notices (e.g., São João, Noite Branca).
+ * - `'tub'`: shown only in "Na Cidade" when `#tub-live-accordion` is open.
+ * - `'sanctuaries'`: shown only in "Na Cidade" when `#sanctuaries-accordion` is open.
+ * - `'trains'`: shown only in "Viajar para Braga" when `#trains-accordion` is open.
+ * - `'parking'`: shown only in the Parking view or when `#parking-accordion` is open.
  */
 
 import { APP_CONFIG } from './config.js';
@@ -12,6 +20,7 @@ import { logCall } from './logger.js';
 import { fetchMobilityAlerts } from './tubApiClient.js';
 
 let currentAlerts = [];
+let currentView = 'home';
 const dismissedIds = new Set();
 
 function getLang() {
@@ -27,12 +36,48 @@ function isAlertActiveToday(alert, now = new Date()) {
   return true;
 }
 
+function getActiveScopes(viewId) {
+  const scopes = new Set(['global']);
+  const tubAcc = document.getElementById('tub-live-accordion');
+  const sancAcc = document.getElementById('sanctuaries-accordion');
+  const trainsAcc = document.getElementById('trains-accordion');
+  const parkAcc = document.getElementById('parking-accordion');
+
+  if (viewId === 'around') {
+    if (tubAcc && tubAcc.open) scopes.add('tub');
+    if (sancAcc && sancAcc.open) scopes.add('sanctuaries');
+    if (parkAcc && parkAcc.open) scopes.add('parking');
+  } else if (viewId === 'arrive') {
+    if (trainsAcc && trainsAcc.open) scopes.add('trains');
+  } else if (viewId === 'parking') {
+    scopes.add('parking');
+  }
+
+  return scopes;
+}
+
+export function isAlertVisibleInContext(alert, activeScopes) {
+  if (!alert) return false;
+  const alertScopes = Array.isArray(alert.scopes) && alert.scopes.length > 0
+    ? alert.scopes
+    : ['global'];
+  return alertScopes.some((scope) => activeScopes.has(scope));
+}
+
 function renderAlerts() {
   const banner = document.getElementById('mobility-alerts-banner');
   const textEl = document.getElementById('mobility-alerts-text');
   if (!banner || !textEl) return;
 
-  const visible = currentAlerts.filter((a) => !dismissedIds.has(a.id));
+  if (currentView === 'map') {
+    banner.style.display = 'none';
+    return;
+  }
+
+  const activeScopes = getActiveScopes(currentView);
+  const visible = currentAlerts.filter(
+    (a) => !dismissedIds.has(a.id) && isAlertVisibleInContext(a, activeScopes)
+  );
   if (visible.length === 0) {
     banner.style.display = 'none';
     return;
@@ -52,6 +97,19 @@ function renderAlerts() {
   banner.style.display = 'flex';
 }
 
+/**
+ * Updates alert banner visibility when the user switches views or toggles accordions.
+ *
+ * @param {string} [viewId] - Active navigation view identifier.
+ * @returns {void}
+ */
+export function syncMobilityAlertsVisibility(viewId) {
+  if (typeof viewId === 'string' && viewId.length > 0) {
+    currentView = viewId;
+  }
+  renderAlerts();
+}
+
 async function fetchStaticAlertsJson() {
   try {
     const res = await fetch('/public/data/alerts.json', { cache: 'no-cache' });
@@ -68,10 +126,16 @@ async function fetchStaticAlertsJson() {
 /**
  * Initializes the mobility alerts banner and loads active notices from API and editable JSON.
  *
+ * @param {object} [options] - Optional configuration.
+ * @param {() => string} [options.getActiveView] - Returns current active view ID.
  * @returns {Promise<void>}
  */
-export async function initMobilityAlerts() {
+export async function initMobilityAlerts({ getActiveView } = {}) {
   logCall('initMobilityAlerts');
+
+  if (typeof getActiveView === 'function') {
+    currentView = getActiveView() || 'home';
+  }
 
   const dismissBtn = document.getElementById('mobility-alerts-dismiss');
   if (dismissBtn) {
@@ -83,6 +147,13 @@ export async function initMobilityAlerts() {
       renderAlerts();
     });
   }
+
+  ['tub-live-accordion', 'sanctuaries-accordion', 'trains-accordion', 'parking-accordion'].forEach((id) => {
+    const acc = document.getElementById(id);
+    if (acc) {
+      acc.addEventListener('toggle', () => renderAlerts());
+    }
+  });
 
   window.addEventListener('braga:langchange', () => {
     renderAlerts();
@@ -96,7 +167,6 @@ export async function initMobilityAlerts() {
     merged.push(item);
   };
 
-  // Load API alerts first (higher priority: major event/runtime alerts)
   if (typeof navigator === 'undefined' || navigator.onLine !== false) {
     try {
       const payload = await fetchMobilityAlerts();
@@ -107,7 +177,6 @@ export async function initMobilityAlerts() {
     }
   }
 
-  // Merge editable static alerts.json (also cached by Service Worker for offline reading)
   const staticAlerts = await fetchStaticAlertsJson();
   staticAlerts.forEach(pushAlert);
 

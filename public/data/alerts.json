@@ -5,6 +5,7 @@
       "id": "bom-jesus-paragem-funicular",
       "severity": "info",
       "active": true,
+      "scopes": ["tub", "sanctuaries"],
       "startsAt": "2026-12-11",
       "endsAt": "2027-03-31",
       "messages": {

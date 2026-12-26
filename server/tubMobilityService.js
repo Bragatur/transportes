@@ -1485,9 +1485,13 @@ export function getMobilityAlerts(now = new Date()) {
       if (Array.isArray(parsed)) {
         for (const item of parsed) {
           if (item && typeof item.id === 'string' && typeof item.messages === 'object') {
+            const scopes = Array.isArray(item.scopes)
+              ? item.scopes.filter((s) => typeof s === 'string' && s.trim().length > 0)
+              : null;
             alerts.push({
               id: item.id,
               severity: item.severity === 'warning' ? 'warning' : 'info',
+              ...(scopes && scopes.length > 0 ? { scopes } : {}),
               messages: item.messages
             });
           }

@@ -25,7 +25,7 @@ import { initSanctuariesLive, loadSanctuariesLive } from './sanctuariesLive.js';
 import { initTrainsAndArrival, loadCpTrainsLive } from './trainsLive.js';
 import { initBragaMap, ensureBragaMap, showRouteOnBragaMap } from './bragaMap.js';
 import { initNearbyMe } from './nearbyMe.js';
-import { initMobilityAlerts } from './mobilityAlerts.js';
+import { initMobilityAlerts, syncMobilityAlertsVisibility } from './mobilityAlerts.js';
 import { initHomeDashboard, refreshHomeDashboard } from './homeDashboard.js';
 import { initHomeSearch, clearHomeSearch } from './homeSearch.js';
 import { initPwa } from './pwa.js';
@@ -75,6 +75,7 @@ export function bootstrapApp() {
       if (accordionId === 'tub-live-accordion') activateTubLive();
       if (accordionId === 'sanctuaries-accordion') loadSanctuariesLive(false);
       if (accordionId === 'trains-accordion') loadCpTrainsLive(false);
+      syncMobilityAlertsVisibility(sectionId);
       return;
     }
     showSection(sectionId, true);
@@ -135,17 +136,15 @@ export function bootstrapApp() {
   });
 
   initHomeDashboard({
-    onOpenTubStop: (stopId, stopName) => {
-      clearHomeSearch(false);
-      openTubLiveInCity({ stopId, stopName, tab: 'stops' });
-    },
     onOpenParking: () => {
       clearHomeSearch(false);
       showSection('parking', true);
     }
   });
 
-  initMobilityAlerts();
+  initMobilityAlerts({
+    getActiveView: () => getActiveView()
+  });
 
   initHomeSearch({
     onNavigateToSection: (sectionId, accordionId) => {
@@ -242,6 +241,7 @@ export function bootstrapApp() {
           deactivateTubLive();
         }
       }
+      syncMobilityAlertsVisibility(viewId);
     }
   });
 
