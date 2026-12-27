@@ -44,6 +44,7 @@ import {
   normalizeSearchText as normalizeTubSearchText,
   resolveApiBaseUrl,
   getFeaturedStops,
+  getAllTubMapStops,
   getMobilityAlerts
 } from '../server/tubMobilityService.js';
 
@@ -369,6 +370,7 @@ function testTubMobilityService() {
   for (const stop of featured) {
     assert.ok(isValidTubStopId(stop.stopId), `Invalid featured stopId: ${stop.stopId}`);
   }
+  assert.equal(typeof getAllTubMapStops, 'function', 'Expected getAllTubMapStops to be exported');
 
   const nowMs = Date.parse('2026-11-26T09:30:00Z');
   const normalized = normalizeDeparture(

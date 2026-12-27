@@ -36,7 +36,7 @@ const DEFAULT_ORIGIN = {
 const QUICK_DESTINATIONS = [
   { placeParam: 'pt-Transportes-Urbanos-de-Braga_1', name: 'Bom Jesus', tagKey: 'tubSpotBomJesus' },
   { placeParam: 'pt-Transportes-Urbanos-de-Braga_1051', name: 'Santuário (Sameiro)', tagKey: 'tubSpotSameiro' },
-  { placeParam: 'pt-Transportes-Urbanos-de-Braga_17', name: 'Nova Estação I (CP)', tagKey: 'tubSpotTrain' },
+  { placeParam: 'pt-Transportes-Urbanos-de-Braga_41', name: 'Rotunda Estação I (CP)', tagKey: 'tubSpotTrain' },
   { placeParam: 'pt-Transportes-Urbanos-de-Braga_1975', name: 'Norton Matos (C. Camionagem)', tagKey: 'tubSpotBusTerminal' },
   { placeParam: '41.549940,-8.426940', name: 'Sé / Arco da Porta Nova', tagKey: 'tubSpotSe' },
   { placeParam: '41.540750,-8.422750', name: 'Forum Braga (Altice Forum)', tagKey: 'tubSpotForum' },
@@ -186,7 +186,7 @@ function renderQuickDestinations() {
       if (plannerState.from && plannerState.from.placeParam === dest.placeParam) {
         const fallbackOrigin =
           dest.placeParam === DEFAULT_ORIGIN.placeParam
-            ? { placeParam: 'pt-Transportes-Urbanos-de-Braga_17', name: dict.tubSpotTrain || 'Estação CP' }
+            ? { placeParam: 'pt-Transportes-Urbanos-de-Braga_41', name: dict.tubSpotTrain || 'Estação CP' }
             : { ...DEFAULT_ORIGIN };
         plannerState.from = fallbackOrigin;
         const fromInput = document.getElementById('tub-plan-from');

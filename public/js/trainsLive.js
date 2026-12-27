@@ -245,7 +245,7 @@ export function initTrainsAndArrival({ onOpenTubStop } = {}) {
   const cpTubBtn = document.getElementById('lastmile-cp-tub-btn');
   if (cpTubBtn && typeof onOpenTubStop === 'function') {
     cpTubBtn.addEventListener('click', () => {
-      onOpenTubStop('pt-Transportes-Urbanos-de-Braga_17', 'Nova Estação I (CP)');
+      onOpenTubStop('pt-Transportes-Urbanos-de-Braga_41', 'Rotunda Estação I (CP)');
     });
   }
 

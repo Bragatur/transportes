@@ -5189,17 +5189,30 @@
           </button>
           <button type="button" class="map-layer-chip is-active" data-layer="parking" aria-pressed="true">
             <i class="fa-solid fa-square-parking" aria-hidden="true"></i>
-            <span id="map-layer-parking-label">Estacionamento</span>
+            <span id="map-layer-parking-label">Parques Subterrâneos</span>
           </button>
           <button type="button" class="map-layer-chip is-active" data-layer="paidParking" aria-pressed="true">
             <i class="fa-solid fa-coins" aria-hidden="true"></i>
-            <span id="map-layer-paid-parking-label">Zona Paga</span>
+            <span id="map-layer-paid-parking-label">Pago à Superfície</span>
           </button>
           <button type="button" class="map-layer-chip is-active" data-layer="pedestrian" aria-pressed="true">
             <i class="fa-solid fa-person-walking" aria-hidden="true"></i>
             <span id="map-layer-pedestrian-label">Zona Pedonal</span>
           </button>
         </div>
+      </div>
+      <div id="map-tub-mode-bar" class="map-tub-mode-bar" role="group" aria-label="Filtro de paragens TUB">
+        <span class="map-tub-mode-prefix" aria-hidden="true"><i class="fa-solid fa-bus-simple"></i></span>
+        <button type="button" class="map-tub-mode-btn is-active" data-tub-mode="tourist" aria-pressed="true">
+          <span id="map-tub-mode-tourist-label">Principais</span>
+        </button>
+        <button type="button" class="map-tub-mode-btn" data-tub-mode="nearby" aria-pressed="false">
+          <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+          <span id="map-tub-mode-nearby-label">Mais próximas</span>
+        </button>
+        <button type="button" class="map-tub-mode-btn" data-tub-mode="all" aria-pressed="false">
+          <span id="map-tub-mode-all-label">Todas</span>
+        </button>
       </div>
     </div>
 
@@ -5214,17 +5227,17 @@
     <!-- Seletor de vistas do mapa (Escuro, Ruas/Voyager, Claro, Satélite, OSM) -->
     <div id="map-style-switcher" class="map-style-switcher">
       <div id="map-style-menu" class="map-style-menu" role="menu" aria-label="Vistas do mapa">
-        <button type="button" class="map-style-option is-active" data-map-style="dark" aria-pressed="true">
-          <i class="fa-solid fa-moon" aria-hidden="true"></i>
-          <span id="map-style-dark-label">Escuro (Dark)</span>
+        <button type="button" class="map-style-option is-active" data-map-style="light" aria-pressed="true">
+          <i class="fa-solid fa-sun" aria-hidden="true"></i>
+          <span id="map-style-light-label">Claro (Positron)</span>
         </button>
         <button type="button" class="map-style-option" data-map-style="voyager" aria-pressed="false">
           <i class="fa-solid fa-route" aria-hidden="true"></i>
           <span id="map-style-voyager-label">Ruas (Voyager)</span>
         </button>
-        <button type="button" class="map-style-option" data-map-style="light" aria-pressed="false">
-          <i class="fa-solid fa-sun" aria-hidden="true"></i>
-          <span id="map-style-light-label">Claro (Positron)</span>
+        <button type="button" class="map-style-option" data-map-style="dark" aria-pressed="false">
+          <i class="fa-solid fa-moon" aria-hidden="true"></i>
+          <span id="map-style-dark-label">Escuro (Dark)</span>
         </button>
         <button type="button" class="map-style-option" data-map-style="satellite" aria-pressed="false">
           <i class="fa-solid fa-satellite" aria-hidden="true"></i>
@@ -5260,6 +5273,7 @@
           <i class="fa-solid fa-xmark" aria-hidden="true"></i>
         </button>
       </div>
+      <div id="map-sheet-lines" class="map-sheet-lines" style="display: none;" aria-live="polite"></div>
       <div class="map-sheet-actions">
         <button type="button" id="map-sheet-live-btn" class="map-sheet-btn map-sheet-btn--gold">
           <i class="fa-solid fa-bus-simple" aria-hidden="true"></i>

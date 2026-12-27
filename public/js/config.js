@@ -46,7 +46,7 @@ export const APP_CONFIG = {
   storageKeys: {
     language: 'braga_mobility_lang',
     favoriteTubStops: 'braga_tub_favorite_stops',
-    mapStyle: 'braga_map_style'
+    mapStyle: 'braga_map_style_v2'
   },
 
   /** Background hero photo path and loader safety timeout (ms) */
@@ -116,7 +116,7 @@ export const APP_CONFIG = {
   /** Interactive Braga map settings (CARTO Basemaps public raster key) */
   map: {
     cartoApiKey: 'cb1_26xx_5_ac54ea418be1458f10c7dc95',
-    defaultStyle: 'dark'
+    defaultStyle: 'light'
   },
 
   /**

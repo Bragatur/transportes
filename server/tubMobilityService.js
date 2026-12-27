@@ -48,11 +48,11 @@ export const FEATURED_TUB_STOPS = [
     lon: -8.42095
   },
   {
-    stopId: 'pt-Transportes-Urbanos-de-Braga_17',
-    name: 'Nova Estação I (CP)',
+    stopId: 'pt-Transportes-Urbanos-de-Braga_41',
+    name: 'Rotunda Estação I (CP)',
     tagKey: 'tubSpotTrain',
-    lat: 41.54925,
-    lon: -8.43485
+    lat: 41.5491,
+    lon: -8.43406
   },
   {
     stopId: 'pt-Transportes-Urbanos-de-Braga_1975',
@@ -174,13 +174,13 @@ const BRAGA_KNOWN_PLACES = [
     aliases: ['sameiro', 'santuario do sameiro', 'monte do sameiro']
   },
   {
-    id: 'pt-Transportes-Urbanos-de-Braga_17',
-    placeParam: 'pt-Transportes-Urbanos-de-Braga_17',
-    name: 'Nova Estação I (Estação CP)',
+    id: 'pt-Transportes-Urbanos-de-Braga_41',
+    placeParam: 'pt-Transportes-Urbanos-de-Braga_41',
+    name: 'Rotunda Estação I (Estação CP)',
     area: 'Paragem TUB',
     kind: 'stop',
-    lat: 41.54925,
-    lon: -8.43485,
+    lat: 41.5491,
+    lon: -8.43406,
     aliases: ['estacao', 'estacao cp', 'estacao de comboios', 'comboios', 'comboio', 'cp', 'train station', 'gare', 'maximinos']
   },
   {
@@ -704,6 +704,35 @@ async function getAllBragaTubStops() {
     console.warn('[BragaMobility:TUB] Failed to refresh full Braga stops index:', error.message);
     return Array.isArray(bragaStopsIndexCache.stops) ? bragaStopsIndexCache.stops : [];
   }
+}
+
+/**
+ * Returns the complete cached network of Braga TUB bus stops (compact coordinates)
+ * for rendering on the interactive Braga map, falling back to featured stops if
+ * the upstream transit feed is temporarily unreachable.
+ *
+ * @returns {Promise<{ stops: Array<{ stopId: string, name: string, lat: number, lon: number }>, total: number, source: string, fetchedAt: string }>} Complete Braga TUB stops payload.
+ */
+export async function getAllTubMapStops() {
+  logServerCall('getAllTubMapStops');
+  const indexed = await getAllBragaTubStops();
+  const rawList = indexed.length > 0 ? indexed : FEATURED_TUB_STOPS;
+
+  const stops = rawList
+    .filter((s) => isValidTubStopId(s?.stopId) && s?.name && Number.isFinite(Number(s.lat)) && Number.isFinite(Number(s.lon)))
+    .map((s) => ({
+      stopId: s.stopId,
+      name: String(s.name).trim(),
+      lat: Number(Number(s.lat).toFixed(6)),
+      lon: Number(Number(s.lon).toFixed(6))
+    }));
+
+  return {
+    stops,
+    total: stops.length,
+    source: indexed.length > 0 ? 'gtfs-full' : 'featured-fallback',
+    fetchedAt: new Date().toISOString()
+  };
 }
 
 /**

@@ -52,7 +52,7 @@ import {
 const FALLBACK_FEATURED_STOPS = [
   { stopId: 'pt-Transportes-Urbanos-de-Braga_146', name: 'Central I (Av. Central)', tagKey: 'tubSpotCentral' },
   { stopId: 'pt-Transportes-Urbanos-de-Braga_144', name: 'Central III (Av. Central)', tagKey: 'tubSpotCentral3' },
-  { stopId: 'pt-Transportes-Urbanos-de-Braga_17', name: 'Nova Estação I (CP)', tagKey: 'tubSpotTrain' },
+  { stopId: 'pt-Transportes-Urbanos-de-Braga_41', name: 'Rotunda Estação I (CP)', tagKey: 'tubSpotTrain' },
   { stopId: 'pt-Transportes-Urbanos-de-Braga_1975', name: 'Norton Matos (C. Camionagem)', tagKey: 'tubSpotBusTerminal' },
   { stopId: 'pt-Transportes-Urbanos-de-Braga_1', name: 'Bom Jesus', tagKey: 'tubSpotBomJesus' },
   { stopId: 'pt-Transportes-Urbanos-de-Braga_1051', name: 'Santuário (Sameiro)', tagKey: 'tubSpotSameiro' },

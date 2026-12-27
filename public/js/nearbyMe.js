@@ -26,7 +26,7 @@ const PARKING_SPOTS = [
   { name: 'Parque Av. Central (Subterrâneo)', lat: 41.5515, lon: -8.4214 },
   { name: 'Parque Campo da Vinha (Subterrâneo)', lat: 41.5529, lon: -8.4281 },
   { name: 'Parque Praça do Município', lat: 41.5506, lon: -8.4285 },
-  { name: 'Parque Estação CP', lat: 41.5484, lon: -8.4342 },
+  { name: 'Parque Estação CP (Subterrâneo)', lat: 41.54815, lon: -8.43475 },
   { name: 'Parque Braga Parque', lat: 41.5567, lon: -8.4046 }
 ];
 

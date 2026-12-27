@@ -55,6 +55,17 @@ export function fetchFeaturedTubStops(signal) {
 }
 
 /**
+ * Fetches the full network of Braga TUB bus stops for the interactive map.
+ *
+ * @param {AbortSignal} [signal] - Optional abort signal.
+ * @returns {Promise<{ stops: Array<{ stopId: string, name: string, lat: number, lon: number }>, total: number }>} Complete Braga TUB stops payload.
+ */
+export function fetchAllBragaTubStops(signal) {
+  logCall('fetchAllBragaTubStops');
+  return requestTubApi('/all-stops', signal);
+}
+
+/**
  * Searches TUB stops by text query.
  *
  * @param {string} query - Stop name search string.

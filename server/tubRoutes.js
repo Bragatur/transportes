@@ -16,6 +16,7 @@
 import express from 'express';
 import {
   getFeaturedStops,
+  getAllTubMapStops,
   searchTubStops,
   searchBragaPlaces,
   getStopDepartures,
@@ -48,6 +49,17 @@ export function createTubRouter() {
 
   router.get('/featured-stops', (_req, res) => {
     res.json({ stops: getFeaturedStops() });
+  });
+
+  router.get('/all-stops', async (_req, res) => {
+    try {
+      const result = await getAllTubMapStops();
+      res.setHeader('Cache-Control', 'public, max-age=3600');
+      return res.json(result);
+    } catch (error) {
+      console.error('[BragaMobility:TUB] /all-stops failed:', error.message);
+      return res.status(502).json({ error: 'Unable to fetch all TUB stops right now.', code: 'UPSTREAM_ERROR' });
+    }
   });
 
   router.get('/stops', async (req, res) => {
