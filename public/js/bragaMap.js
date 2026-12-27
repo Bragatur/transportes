@@ -340,6 +340,11 @@ function loadAllTubStops() {
   return allTubStopsPromise;
 }
 
+/**
+ * Builds tile layer configurations for Light (default), Voyager, Dark, Satellite, and OSM basemaps.
+ *
+ * @returns {Record<string, { url: string, options: object }>} Basemap configs keyed by style name.
+ */
 function buildBasemapConfigs() {
   const key = APP_CONFIG.map?.cartoApiKey
     ? `?key=${encodeURIComponent(APP_CONFIG.map.cartoApiKey)}`
@@ -386,6 +391,11 @@ function buildBasemapConfigs() {
   };
 }
 
+/**
+ * Loads the persisted map basemap style from `localStorage`, defaulting to `light`.
+ *
+ * @returns {string} Valid basemap style key.
+ */
 function loadSavedMapStyle() {
   try {
     const saved = window.localStorage.getItem(APP_CONFIG.storageKeys.mapStyle);
@@ -398,6 +408,12 @@ function loadSavedMapStyle() {
   return APP_CONFIG.map?.defaultStyle || 'light';
 }
 
+/**
+ * Saves the selected map basemap style to `localStorage`.
+ *
+ * @param {string} styleKey - Basemap style key.
+ * @returns {void}
+ */
 function saveMapStyle(styleKey) {
   try {
     window.localStorage.setItem(APP_CONFIG.storageKeys.mapStyle, styleKey);
@@ -406,6 +422,11 @@ function saveMapStyle(styleKey) {
   }
 }
 
+/**
+ * Updates active visual and ARIA states on basemap switcher buttons.
+ *
+ * @returns {void}
+ */
 function syncStyleButtons() {
   const btns = document.querySelectorAll('.map-style-option[data-map-style]');
   btns.forEach((btn) => {
@@ -415,6 +436,13 @@ function syncStyleButtons() {
   });
 }
 
+/**
+ * Applies the requested Leaflet basemap layer and optionally persists the choice.
+ *
+ * @param {string} styleKey - Basemap style key.
+ * @param {{ persist?: boolean }} [options] - Persistence options.
+ * @returns {void}
+ */
 function applyBasemap(styleKey, { persist = false } = {}) {
   const configs = buildBasemapConfigs();
   const target = configs[styleKey] ? styleKey : 'light';
@@ -435,11 +463,23 @@ function applyBasemap(styleKey, { persist = false } = {}) {
   }
 }
 
+/**
+ * Returns the active language translation dictionary.
+ *
+ * @returns {Record<string, string>} Active translation map.
+ */
 function getDict() {
   const lang = (document.documentElement.lang || APP_CONFIG.defaultLang).slice(0, 2);
   return TRANSLATIONS[lang] || TRANSLATIONS[APP_CONFIG.defaultLang];
 }
 
+/**
+ * Creates a circular Font Awesome Leaflet `divIcon` marker pin.
+ *
+ * @param {string} color - Background hex color.
+ * @param {string} iconClass - Font Awesome icon class.
+ * @returns {object | undefined} Leaflet icon instance.
+ */
 function createPinIcon(color, iconClass) {
   const L = window.L;
   if (!L) return undefined;
@@ -624,6 +664,11 @@ function loadStopLinesForSheet(stopId, knownLines = []) {
     });
 }
 
+/**
+ * Closes the map bottom sheet, aborts any in-flight stop lines request, and clears state.
+ *
+ * @returns {void}
+ */
 function closeMapSheet() {
   const sheet = document.getElementById('map-bottom-sheet');
   if (sheet) sheet.classList.remove('is-open');
@@ -639,6 +684,12 @@ function closeMapSheet() {
   selectedPin = null;
 }
 
+/**
+ * Opens the map bottom sheet populated with details, badge, actions, and live bus lines for TUB stops.
+ *
+ * @param {object} pin - Selected marker metadata.
+ * @returns {void}
+ */
 function openMapSheet({ title, subtitle, category, lat, lon, tubStopId, knownLines, badgeText, badgeTone, infoUrl, infoLabel }) {
   const sheet = document.getElementById('map-bottom-sheet');
   const titleEl = document.getElementById('map-sheet-title');
@@ -815,6 +866,11 @@ function renderNearbyTubStopsLayer() {
   });
 }
 
+/**
+ * Populates all interactive Leaflet overlay layers (paid surface parking, TUB stops, sights, underground parks, pedestrian zone).
+ *
+ * @returns {void}
+ */
 function populateLayers() {
   const L = window.L;
   if (!mapInstance || !L) return;
@@ -1057,6 +1113,11 @@ function populateLayers() {
   });
 }
 
+/**
+ * Syncs visibility and active toggle state of the 3-mode TUB stops filter bar.
+ *
+ * @returns {void}
+ */
 function syncTubModeButtons() {
   const modeBar = document.getElementById('map-tub-mode-bar');
   if (modeBar) {
@@ -1070,6 +1131,11 @@ function syncTubModeButtons() {
   });
 }
 
+/**
+ * Attaches or removes each overlay layer on the Leaflet map according to active layer toggles and TUB stop mode.
+ *
+ * @returns {void}
+ */
 function syncLayerVisibility() {
   syncTubModeButtons();
   if (!mapInstance) return;
@@ -1327,6 +1393,11 @@ export function showRouteOnBragaMap(itinerary) {
   }, 220);
 }
 
+/**
+ * Locates the user via browser GPS, centers the map when inside Braga, and refreshes nearby TUB stops if active.
+ *
+ * @returns {void}
+ */
 function handleLocateOnMap() {
   const statusEl = document.getElementById('braga-map-status');
   const dict = getDict();

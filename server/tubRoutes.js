@@ -6,11 +6,16 @@
  * upstream credentials or accepting arbitrary URLs.
  *
  * Use cases:
- * - `GET /api/tub/featured-stops`: Key tourist & commuter stops in Braga.
+ * - `GET /api/tub/featured-stops`: Key tourist & hub stops in Braga.
+ * - `GET /api/tub/all-stops`: Complete GTFS Braga TUB network stops for the interactive map.
  * - `GET /api/tub/stops?q=...` or `?lat=...&lon=...`: Search stops by name or GPS proximity.
+ * - `GET /api/tub/places?q=...`: Search Braga stops and landmarks for route planning.
+ * - `GET /api/tub/plan?from=...&to=...&time=...`: Point-to-point TUB route planning.
  * - `GET /api/tub/departures?stopId=...&line=...&n=...`: Upcoming live/scheduled departures.
  * - `GET /api/tub/lines`: All currently active TUB urban bus lines across Braga.
  * - `GET /api/tub/trip?tripId=...`: Full stop-by-stop schedule for a selected bus trip.
+ * - `GET /api/tub/trains?direction=...&n=...`: Live CP trains between Porto and Braga.
+ * - `GET /api/tub/alerts`: Active Braga mobility alerts.
  */
 
 import express from 'express';
@@ -34,6 +39,17 @@ import {
 } from './tubMobilityService.js';
 
 /**
+ * Logs an incoming API route invocation with structured info parameters.
+ *
+ * @param {string} routeName - Endpoint path suffix under `/api/tub`.
+ * @param {Record<string, unknown>} [params={}] - Sanitized request parameters.
+ * @returns {void}
+ */
+function logRouteCall(routeName, params = {}) {
+  console.info(`[BragaMobility:Route] ${routeName}`, params);
+}
+
+/**
  * Builds and returns the Express router handling `/api/tub/*` endpoints.
  *
  * @returns {import('express').Router} Configured Express router.
@@ -48,10 +64,12 @@ export function createTubRouter() {
   });
 
   router.get('/featured-stops', (_req, res) => {
+    logRouteCall('GET /featured-stops');
     res.json({ stops: getFeaturedStops() });
   });
 
   router.get('/all-stops', async (_req, res) => {
+    logRouteCall('GET /all-stops');
     try {
       const result = await getAllTubMapStops();
       res.setHeader('Cache-Control', 'public, max-age=3600');
@@ -63,6 +81,7 @@ export function createTubRouter() {
   });
 
   router.get('/stops', async (req, res) => {
+    logRouteCall('GET /stops', { q: req.query.q || null, lat: req.query.lat || null, lon: req.query.lon || null });
     try {
       const hasCoords = req.query.lat !== undefined || req.query.lon !== undefined;
       if (hasCoords) {
@@ -88,6 +107,7 @@ export function createTubRouter() {
   });
 
   router.get('/places', async (req, res) => {
+    logRouteCall('GET /places', { q: req.query.q || null });
     try {
       const query = typeof req.query.q === 'string' ? req.query.q : '';
       const result = await searchBragaPlaces({ query });
@@ -99,11 +119,11 @@ export function createTubRouter() {
   });
 
   router.get('/plan', async (req, res) => {
+    const from = typeof req.query.from === 'string' ? req.query.from.trim() : '';
+    const to = typeof req.query.to === 'string' ? req.query.to.trim() : '';
+    const time = typeof req.query.time === 'string' ? req.query.time.trim() : '';
+    logRouteCall('GET /plan', { from, to, time: time || null });
     try {
-      const from = typeof req.query.from === 'string' ? req.query.from.trim() : '';
-      const to = typeof req.query.to === 'string' ? req.query.to.trim() : '';
-      const time = typeof req.query.time === 'string' ? req.query.time.trim() : '';
-
       if (!isValidPlanPlace(from) || !isValidPlanPlace(to)) {
         return res.status(400).json({
           error: 'Origin and destination must be valid Braga TUB stops or coordinates inside Braga.',
@@ -134,18 +154,19 @@ export function createTubRouter() {
   });
 
   router.get('/departures', async (req, res) => {
+    const stopId = req.query.stopId;
+    const line = typeof req.query.line === 'string' ? req.query.line.trim() : '';
+    const limit = req.query.n !== undefined ? Number(req.query.n) : 16;
+    logRouteCall('GET /departures', { stopId, line: line || null, limit });
     try {
-      const stopId = req.query.stopId;
       if (!isValidTubStopId(stopId)) {
         return res.status(400).json({ error: 'Invalid TUB stopId.', code: 'INVALID_STOP_ID' });
       }
 
-      const line = typeof req.query.line === 'string' ? req.query.line.trim() : '';
       if (line && !isValidLineFilter(line)) {
         return res.status(400).json({ error: 'Invalid TUB line filter.', code: 'INVALID_LINE' });
       }
 
-      const limit = req.query.n !== undefined ? Number(req.query.n) : 16;
       const result = await getStopDepartures({ stopId, limit, line });
       return res.json(result);
     } catch (error) {
@@ -155,6 +176,7 @@ export function createTubRouter() {
   });
 
   router.get('/lines', async (_req, res) => {
+    logRouteCall('GET /lines');
     try {
       const result = await getActiveTubLines();
       return res.json(result);
@@ -165,8 +187,9 @@ export function createTubRouter() {
   });
 
   router.get('/trip', async (req, res) => {
+    const tripId = req.query.tripId;
+    logRouteCall('GET /trip', { tripId });
     try {
-      const tripId = req.query.tripId;
       if (!isValidTubTripId(tripId)) {
         return res.status(400).json({ error: 'Invalid TUB tripId.', code: 'INVALID_TRIP_ID' });
       }
@@ -179,9 +202,10 @@ export function createTubRouter() {
   });
 
   router.get('/trains', async (req, res) => {
+    const direction = req.query.direction === 'braga-porto' ? 'braga-porto' : 'porto-braga';
+    const limit = req.query.n !== undefined ? Number(req.query.n) : 6;
+    logRouteCall('GET /trains', { direction, limit });
     try {
-      const direction = req.query.direction === 'braga-porto' ? 'braga-porto' : 'porto-braga';
-      const limit = req.query.n !== undefined ? Number(req.query.n) : 6;
       const result = await getCpTrainDepartures({ direction, limit });
       return res.json(result);
     } catch (error) {
@@ -191,6 +215,7 @@ export function createTubRouter() {
   });
 
   router.get('/alerts', (_req, res) => {
+    logRouteCall('GET /alerts');
     res.json(getMobilityAlerts());
   });
 

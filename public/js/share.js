@@ -12,6 +12,11 @@ import { TRANSLATIONS } from './translations.js';
 
 let toastTimer = null;
 
+/**
+ * Returns the active language translation dictionary.
+ *
+ * @returns {Record<string, string>} Active translation map.
+ */
 function getDict() {
   const lang = (document.documentElement.lang || APP_CONFIG.defaultLang).slice(0, 2);
   return TRANSLATIONS[lang] || TRANSLATIONS[APP_CONFIG.defaultLang];

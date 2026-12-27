@@ -753,6 +753,13 @@ function renderActiveLinesView() {
 
 const OFFLINE_CACHE_KEY = 'braga_tub_offline_cache';
 
+/**
+ * Persists a lightweight offline snapshot of the latest departures for a TUB stop.
+ *
+ * @param {string} stopId - Official TUB stop identifier.
+ * @param {object} data - Departures response payload.
+ * @returns {void}
+ */
 function saveOfflineStopSnapshot(stopId, data) {
   try {
     const raw = window.localStorage.getItem(OFFLINE_CACHE_KEY);
@@ -771,6 +778,12 @@ function saveOfflineStopSnapshot(stopId, data) {
   }
 }
 
+/**
+ * Reads the most recent cached offline snapshot for a TUB stop, if present.
+ *
+ * @param {string} stopId - Official TUB stop identifier.
+ * @returns {{ savedAt: number, data: object } | null} Cached snapshot or null.
+ */
 function readOfflineStopSnapshot(stopId) {
   try {
     const raw = window.localStorage.getItem(OFFLINE_CACHE_KEY);

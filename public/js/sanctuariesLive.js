@@ -55,11 +55,22 @@ const cacheByDir = new Map();
 let openTubLiveCallback = null;
 let showMapCallback = null;
 
+/**
+ * Returns the active language translation dictionary.
+ *
+ * @returns {Record<string, string>} Active translation map.
+ */
 function getDict() {
   const lang = (document.documentElement.lang || APP_CONFIG.defaultLang).slice(0, 2);
   return TRANSLATIONS[lang] || TRANSLATIONS[APP_CONFIG.defaultLang];
 }
 
+/**
+ * Removes all child DOM nodes from a container element.
+ *
+ * @param {Element | null} el - Target element.
+ * @returns {void}
+ */
 function clearNode(el) {
   if (!el) return;
   while (el.firstChild) {
@@ -67,6 +78,14 @@ function clearNode(el) {
   }
 }
 
+/**
+ * Displays a loading, empty, or error status row inside `#sanctuaries-live-rows`.
+ *
+ * @param {string} iconClass - Font Awesome icon class.
+ * @param {string} message - Status text.
+ * @param {boolean} [isError=false] - Whether to apply error styling.
+ * @returns {void}
+ */
 function renderStatus(iconClass, message, isError = false) {
   const container = document.getElementById('sanctuaries-live-rows');
   if (!container) return;
@@ -89,6 +108,11 @@ function renderStatus(iconClass, message, isError = false) {
   container.appendChild(status);
 }
 
+/**
+ * Syncs title, subtitle, and toggle button states for outbound vs. return direction.
+ *
+ * @returns {void}
+ */
 function updateDirectionHeader() {
   const dict = getDict();
   const titleEl = document.getElementById('sanctuaries-live-title');
@@ -113,6 +137,12 @@ function updateDirectionHeader() {
   }
 }
 
+/**
+ * Renders live Bom Jesus and Sameiro departure rows using safe DOM nodes.
+ *
+ * @param {Array<object>} rows - Normalized sanctuary rows.
+ * @returns {void}
+ */
 function renderRows(rows) {
   const container = document.getElementById('sanctuaries-live-rows');
   if (!container) return;
@@ -220,6 +250,12 @@ function renderRows(rows) {
   });
 }
 
+/**
+ * Extracts upcoming outbound bus legs and boarding stop from a route planner response.
+ *
+ * @param {object} planPayload - `/api/tub/plan` response payload.
+ * @returns {{ boardingStop: string, departures: Array<object>, sampleItinerary: object | null }} Parsed departures.
+ */
 function extractOutboundFromPlan(planPayload) {
   const itineraries = Array.isArray(planPayload?.itineraries) ? planPayload.itineraries : [];
   const departures = [];
@@ -259,6 +295,12 @@ function extractOutboundFromPlan(planPayload) {
   return { boardingStop, departures, sampleItinerary };
 }
 
+/**
+ * Loads live outbound or return TUB departures for Bom Jesus and Sameiro.
+ *
+ * @param {boolean} [force=false] - Bypass the client cache when true.
+ * @returns {Promise<void>}
+ */
 export async function loadSanctuariesLive(force = false) {
   logCall('loadSanctuariesLive', { direction: activeDirection, force });
   const container = document.getElementById('sanctuaries-live-rows');
@@ -343,6 +385,14 @@ export async function loadSanctuariesLive(force = false) {
   }
 }
 
+/**
+ * Initializes the Sanctuaries live panel controls, accordion listener, and callbacks.
+ *
+ * @param {object} [options] - Integration callbacks.
+ * @param {(stopId: string, name?: string) => void} [options.onOpenTubLive] - Jump to TUB Live.
+ * @param {(itinerary: object) => void} [options.onShowMap] - Open route on map.
+ * @returns {void}
+ */
 export function initSanctuariesLive({ onOpenTubLive, onShowMap } = {}) {
   logCall('initSanctuariesLive');
   openTubLiveCallback = typeof onOpenTubLive === 'function' ? onOpenTubLive : null;

@@ -20,7 +20,7 @@
  * - Cleaning outdated cache versions automatically on activation.
  */
 
-const CACHE_NAME = 'braga-mobility-v25';
+const CACHE_NAME = 'braga-mobility-v28';
 
 const PRECACHE_URLS = [
   '/',

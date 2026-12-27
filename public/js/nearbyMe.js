@@ -33,11 +33,22 @@ const PARKING_SPOTS = [
 let onOpenTubStopCb = null;
 let onOpenParkingCb = null;
 
+/**
+ * Returns the active language translation dictionary.
+ *
+ * @returns {Record<string, string>} Active translation map.
+ */
 function getDict() {
   const lang = (document.documentElement.lang || APP_CONFIG.defaultLang).slice(0, 2);
   return TRANSLATIONS[lang] || TRANSLATIONS[APP_CONFIG.defaultLang];
 }
 
+/**
+ * Removes all child DOM nodes from a container element.
+ *
+ * @param {Element | null} el - Target element.
+ * @returns {void}
+ */
 function clearNode(el) {
   if (!el) return;
   while (el.firstChild) {
@@ -45,6 +56,15 @@ function clearNode(el) {
   }
 }
 
+/**
+ * Computes approximate Haversine distance in meters between two coordinates.
+ *
+ * @param {number} lat1 - Origin latitude.
+ * @param {number} lon1 - Origin longitude.
+ * @param {number} lat2 - Target latitude.
+ * @param {number} lon2 - Target longitude.
+ * @returns {number} Distance in whole meters.
+ */
 function haversineMeters(lat1, lon1, lat2, lon2) {
   const R = 6371000;
   const toRad = (d) => (d * Math.PI) / 180;
@@ -56,12 +76,27 @@ function haversineMeters(lat1, lon1, lat2, lon2) {
   return Math.round(2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
 }
 
+/**
+ * Formats a distance and estimated walking time label.
+ *
+ * @param {number} meters - Distance in meters.
+ * @param {Record<string, string>} dict - Active translation dictionary.
+ * @returns {string} Localized walking summary.
+ */
 function formatWalkInfo(meters, dict) {
   const distStr = meters >= 1000 ? `${(meters / 1000).toFixed(1)} km` : `${meters} m`;
   const walkMin = Math.max(1, Math.round(meters / 75));
   return `${distStr} · ~${walkMin} min ${dict.nearbyWalkUnit}`;
 }
 
+/**
+ * Displays a loading or error status row inside `#nearby-me-body`.
+ *
+ * @param {string} iconClass - Font Awesome icon class.
+ * @param {string} message - Plain-text status message.
+ * @param {boolean} [isError=false] - Whether to apply error styling.
+ * @returns {void}
+ */
 function renderStatus(iconClass, message, isError = false) {
   const body = document.getElementById('nearby-me-body');
   if (!body) return;
@@ -84,6 +119,11 @@ function renderStatus(iconClass, message, isError = false) {
   body.appendChild(row);
 }
 
+/**
+ * Requests user GPS position and renders nearest TUB stop, car park, and landmarks.
+ *
+ * @returns {Promise<void>}
+ */
 async function locateAndRender() {
   logCall('nearbyMe.locateAndRender');
   const panel = document.getElementById('nearby-me-panel');

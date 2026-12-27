@@ -27,11 +27,22 @@ let activeDirection = 'porto-braga';
 let activeController = null;
 const cacheByDirection = new Map();
 
+/**
+ * Returns the active language translation dictionary.
+ *
+ * @returns {Record<string, string>} Active translation map.
+ */
 function getDict() {
   const lang = (document.documentElement.lang || APP_CONFIG.defaultLang).slice(0, 2);
   return TRANSLATIONS[lang] || TRANSLATIONS[APP_CONFIG.defaultLang];
 }
 
+/**
+ * Removes all child DOM nodes from a container element.
+ *
+ * @param {Element | null} el - Target element.
+ * @returns {void}
+ */
 function clearNode(el) {
   if (!el) return;
   while (el.firstChild) {
@@ -39,6 +50,14 @@ function clearNode(el) {
   }
 }
 
+/**
+ * Displays a loading, empty, or error status row inside `#cp-trains-live-list`.
+ *
+ * @param {string} iconClass - Font Awesome icon class.
+ * @param {string} message - Status message text.
+ * @param {boolean} [isError=false] - Whether to style as an error.
+ * @returns {void}
+ */
 function renderTrainsStatus(iconClass, message, isError = false) {
   const container = document.getElementById('cp-trains-live-list');
   if (!container) return;
@@ -61,6 +80,12 @@ function renderTrainsStatus(iconClass, message, isError = false) {
   container.appendChild(row);
 }
 
+/**
+ * Renders up to 5 upcoming CP train departures safely via DOM nodes.
+ *
+ * @param {Array<object>} trains - Normalized CP train departures.
+ * @returns {void}
+ */
 function renderTrains(trains) {
   const container = document.getElementById('cp-trains-live-list');
   if (!container) return;

@@ -10,6 +10,11 @@
 import { logCall } from './logger.js';
 import { isFreeSurfaceParkingDay } from './parkingModal.js';
 
+/**
+ * Toggles the Home "Free Surface Parking Today" pill on Sundays and Braga holidays.
+ *
+ * @returns {void}
+ */
 function updateFreeParkingBadge() {
   const dashboard = document.getElementById('home-live-dashboard');
   const pill = document.getElementById('home-free-parking-pill');

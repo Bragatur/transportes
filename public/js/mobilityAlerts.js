@@ -23,11 +23,23 @@ let currentAlerts = [];
 let currentView = 'home';
 const dismissedIds = new Set();
 
+/**
+ * Resolves the active supported two-letter UI language code.
+ *
+ * @returns {string} Active language code.
+ */
 function getLang() {
   const lang = (document.documentElement.lang || APP_CONFIG.defaultLang).slice(0, 2);
   return APP_CONFIG.supportedLangs.includes(lang) ? lang : APP_CONFIG.defaultLang;
 }
 
+/**
+ * Checks whether an alert is active on the given calendar date.
+ *
+ * @param {object} alert - Alert record.
+ * @param {Date} [now=new Date()] - Reference date.
+ * @returns {boolean} True when active today.
+ */
 function isAlertActiveToday(alert, now = new Date()) {
   if (!alert || alert.active === false) return false;
   const isoDay = now.toISOString().slice(0, 10);
@@ -36,6 +48,12 @@ function isAlertActiveToday(alert, now = new Date()) {
   return true;
 }
 
+/**
+ * Computes the set of active context scopes for the current view and open accordions.
+ *
+ * @param {string} viewId - Current view identifier.
+ * @returns {Set<string>} Enabled alert scopes.
+ */
 function getActiveScopes(viewId) {
   const scopes = new Set(['global']);
   const tubAcc = document.getElementById('tub-live-accordion');
@@ -56,6 +74,13 @@ function getActiveScopes(viewId) {
   return scopes;
 }
 
+/**
+ * Determines whether an alert matches at least one active context scope.
+ *
+ * @param {object} alert - Alert record.
+ * @param {Set<string>} activeScopes - Scopes currently visible in the UI.
+ * @returns {boolean} True when the alert should be displayed.
+ */
 export function isAlertVisibleInContext(alert, activeScopes) {
   if (!alert) return false;
   const alertScopes = Array.isArray(alert.scopes) && alert.scopes.length > 0
@@ -64,6 +89,11 @@ export function isAlertVisibleInContext(alert, activeScopes) {
   return alertScopes.some((scope) => activeScopes.has(scope));
 }
 
+/**
+ * Renders the highest-priority visible mobility alert into `#mobility-alerts-banner`.
+ *
+ * @returns {void}
+ */
 function renderAlerts() {
   const banner = document.getElementById('mobility-alerts-banner');
   const textEl = document.getElementById('mobility-alerts-text');
@@ -110,6 +140,11 @@ export function syncMobilityAlertsVisibility(viewId) {
   renderAlerts();
 }
 
+/**
+ * Fetches editable static mobility alerts from `/public/data/alerts.json`.
+ *
+ * @returns {Promise<Array<object>>} Active static alert records.
+ */
 async function fetchStaticAlertsJson() {
   try {
     const res = await fetch('/public/data/alerts.json', { cache: 'no-cache' });
